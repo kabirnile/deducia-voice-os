@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { Plus, ArrowUp, ChevronDown, ExternalLink, Sparkles, ArrowDown } from "lucide-react";
-import { HERO_DESKTOP_VIDEOS, HERO_MOBILE_VIDEOS } from "@/lib/mediaManifest";
+import { HERO_DESKTOP_VIDEOS } from "@/lib/mediaManifest";
 import { useDeduciaAI, type AIModeOption } from "@/components/ai/DeduciaAIContext";
 import { cn } from "@/lib/utils";
 
@@ -30,8 +30,10 @@ export function HeroVideoStage() {
   const [plusOpen, setPlusOpen] = useState(false);
   const [modeOpen, setModeOpen] = useState(false);
   const barRef = useRef<HTMLDivElement | null>(null);
+  const videoRefs = useRef<Array<HTMLVideoElement | null>>([null, null]);
 
-  const count = Math.max(1, HERO_DESKTOP_VIDEOS.length);
+  const heroVideos = HERO_DESKTOP_VIDEOS.slice(0, 2);
+  const count = heroVideos.length;
 
   useEffect(() => {
     const t = window.setInterval(() => {
@@ -39,9 +41,24 @@ export function HeroVideoStage() {
         setPrevIndex(cur);
         return (cur + 1) % count;
       });
-    }, 6500);
+    }, 7000);
     return () => clearInterval(t);
-  }, [count]);
+  }, [count, activeIndex]);
+
+  useEffect(() => {
+    const activeEl = videoRefs.current[activeIndex];
+    if (activeEl) {
+      if (activeEl.ended) activeEl.currentTime = 0;
+      const p = activeEl.play();
+      if (p && typeof p.catch === "function") p.catch(() => {});
+    }
+  }, [activeIndex]);
+
+  const advanceTo = (nextIdx: number) => {
+    if (nextIdx === activeIndex) return;
+    setPrevIndex(activeIndex);
+    setActiveIndex(nextIdx);
+  };
 
   useEffect(() => {
     const onDown = (e: MouseEvent) => {
@@ -62,80 +79,46 @@ export function HeroVideoStage() {
     openAIChat(cleaned || undefined, mode);
   };
 
-  const activeDesktop = HERO_DESKTOP_VIDEOS[activeIndex] || HERO_DESKTOP_VIDEOS[0];
+  const activeDesktop = heroVideos[activeIndex] || heroVideos[0];
 
   return (
     <section className="relative w-full min-h-[100svh] bg-[#000000] text-white overflow-hidden flex flex-col justify-between border-b border-white/[0.11]">
-      {/* DESKTOP / LAPTOP: Strictly 16:9 Widescreen Verified Videos */}
-      <div className="pointer-events-none hidden md:block absolute inset-0">
-        {HERO_DESKTOP_VIDEOS.map((vid, idx) => {
+      {/* Strictly 2 Widescreen 16:9 Hero Videos — Dual-Layer A/B Crossfade Loop */}
+      <div className="pointer-events-none absolute inset-0">
+        {heroVideos.map((vid, idx) => {
           const isActive = idx === activeIndex;
           const isPrev = idx === prevIndex;
-          const shouldMount = isActive || isPrev || idx === (activeIndex + 1) % count;
           return (
             <div
               key={vid.id}
               aria-hidden={!isActive}
               className={cn(
-                "absolute inset-0 transition-opacity duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]",
+                "absolute inset-0 transition-opacity duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)]",
                 isActive ? "opacity-100 z-[2]" : isPrev ? "opacity-0 z-[1]" : "opacity-0 z-0"
               )}
             >
               <img
                 src={vid.poster}
                 alt=""
-                loading={idx === 0 ? "eager" : "lazy"}
+                loading="eager"
                 className="w-full h-full object-cover object-center"
               />
-              {shouldMount && (
-                <video
-                  src={vid.src}
-                  poster={vid.poster}
-                  autoPlay
-                  muted
-                  loop
-                  playsInline
-                  preload={isActive ? "auto" : "metadata"}
-                  className="absolute inset-0 w-full h-full object-cover object-center"
-                />
-              )}
-            </div>
-          );
-        })}
-      </div>
-
-      {/* MOBILE: Strictly 9:16 Vertical Reel Videos (native mobile orientation) */}
-      <div className="pointer-events-none md:hidden absolute inset-0">
-        {HERO_MOBILE_VIDEOS.map((vid, idx) => {
-          const mIdx = activeIndex % HERO_MOBILE_VIDEOS.length;
-          const isActive = idx === mIdx;
-          return (
-            <div
-              key={`mob-${vid.id}`}
-              aria-hidden={!isActive}
-              className={cn(
-                "absolute inset-0 transition-opacity duration-1000",
-                isActive ? "opacity-100 z-[2]" : "opacity-0 z-0"
-              )}
-            >
-              <img
-                src={vid.poster}
-                alt=""
-                loading={idx === 0 ? "eager" : "lazy"}
-                className="w-full h-full object-cover object-center"
+              <video
+                ref={(el) => {
+                  videoRefs.current[idx] = el;
+                }}
+                src={vid.src}
+                poster={vid.poster}
+                autoPlay={idx === 0}
+                muted
+                loop
+                playsInline
+                preload="auto"
+                onEnded={() => {
+                  if (isActive) advanceTo((idx + 1) % count);
+                }}
+                className="absolute inset-0 w-full h-full object-cover object-center"
               />
-              {isActive && (
-                <video
-                  src={vid.src}
-                  poster={vid.poster}
-                  autoPlay
-                  muted
-                  loop
-                  playsInline
-                  preload="auto"
-                  className="absolute inset-0 w-full h-full object-cover object-center"
-                />
-              )}
             </div>
           );
         })}
@@ -144,7 +127,7 @@ export function HeroVideoStage() {
       {/* Crisp Minimal Localized Scrim (keeps video razor sharp & vivid, readable behind text) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-[3] bg-gradient-to-b from-black/55 via-black/18 to-black/72"
+        className="pointer-events-none absolute inset-0 z-[3] bg-gradient-to-b from-black/50 via-black/15 to-black/68"
       />
 
       {/* Continuous 1280px white hairline guide rails */}
@@ -309,17 +292,13 @@ export function HeroVideoStage() {
           <span>{activeDesktop?.title || "Deducia Cinema"}</span>
         </div>
 
-        <div className="flex items-center gap-2 flex-1 sm:max-w-[300px]">
-          {HERO_DESKTOP_VIDEOS.map((vid, idx) => (
+        <div className="flex items-center gap-2 flex-1 sm:max-w-[200px]">
+          {heroVideos.map((vid, idx) => (
             <button
               key={vid.id}
               type="button"
-              aria-label={`Jump to reel ${idx + 1}`}
-              onClick={() => {
-                if (idx === activeIndex) return;
-                setPrevIndex(activeIndex);
-                setActiveIndex(idx);
-              }}
+              aria-label={`Jump to hero video ${idx + 1}: ${vid.title}`}
+              onClick={() => advanceTo(idx)}
               className="h-5 flex-1 flex items-center cursor-pointer"
             >
               <span

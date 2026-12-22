@@ -4624,10 +4624,31 @@ export const DED_STUDIO_VIDEOS = SHOWCASE_VIDEOS.filter(
 export const LANDSCAPE_VIDEOS = SHOWCASE_VIDEOS.filter((v) => v.aspectRatio === "16:9");
 export const PORTRAIT_VIDEOS = SHOWCASE_VIDEOS.filter((v) => v.aspectRatio === "9:16");
 
-export const HERO_DESKTOP_VIDEOS = LANDSCAPE_VIDEOS.slice(0, 5);
-export const HERO_MOBILE_VIDEOS = (PORTRAIT_VIDEOS.length >= 5
-  ? PORTRAIT_VIDEOS.slice(0, 5)
-  : SHOWCASE_VIDEOS.slice(5, 10));
+export const HERO_DESKTOP_VIDEOS: MediaVideoItem[] = [
+  {
+    id: "hero-slot-1",
+    src: "https://assets.mixkit.co/videos/31029/31029-720.mp4",
+    poster: "https://assets.mixkit.co/videos/31029/31029-thumb-720-0.jpg",
+    title: "Futuristic Night Skyline",
+    subtitle: "Aerial 16:9 widescreen hero reel · Deducia",
+    aspectRatio: "16:9",
+    category: "cinema-drone",
+    tag: "HERO 01 · 16:9",
+    source: "assets.mixkit.co",
+  },
+  {
+    id: "hero-slot-2",
+    src: "https://assets.mixkit.co/videos/31089/31089-720.mp4",
+    poster: "https://assets.mixkit.co/videos/31089/31089-thumb-720-0.jpg",
+    title: "Nocturne Harbor Cityscape",
+    subtitle: "Aerial 16:9 widescreen hero reel · Deducia",
+    aspectRatio: "16:9",
+    category: "cinema-drone",
+    tag: "HERO 02 · 16:9",
+    source: "assets.mixkit.co",
+  },
+];
+export const HERO_MOBILE_VIDEOS: MediaVideoItem[] = HERO_DESKTOP_VIDEOS;
 
 // Homepage Showcase Bands
 export const HOME_DESKTOP_CINEMA = LANDSCAPE_VIDEOS.slice(5, 25); // 20 widescreen 16:9
