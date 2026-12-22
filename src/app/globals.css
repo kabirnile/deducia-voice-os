@@ -1,0 +1,312 @@
+@import "tailwindcss";
+
+:root {
+  /* Core Surfaces */
+  --bg-canvas: #ffffff;
+  --bg-subtle: #f5f5f5;
+  --bg-surface-alt: #f6f6f6;
+  --bg-warm-stone: #f5f3f1;
+  --bg-warm-stone-hover: #ece8e4;
+  --bg-warm-tint: rgba(245, 242, 239, 0.82);
+
+  /* Dark Architectural Surface (Developer / Infrastructure / Code Bands) */
+  --bg-obsidian: #0c0a09;
+  --bg-obsidian-elevated: #141210;
+  --bg-obsidian-subtle: #1c1917;
+
+  /* Typography Ink Scale */
+  --text-ink: #0c0a09;
+  --text-pure-black: #000000;
+  --text-strong: #292524;
+  --text-body: #4e4e4e;
+  --text-muted: #777169;
+  --text-muted-soft: #a8a29e;
+  --text-on-dark: #ffffff;
+  --text-on-dark-muted: #a8a29e;
+
+  /* Signature Hairline & "White Line" Structural Grid System */
+  --hairline-light: #e5e5e5;
+  --hairline-subtle: rgba(0, 0, 0, 0.06);
+  --hairline-strong: rgba(0, 0, 0, 0.12);
+  --hairline-white-crisp: rgba(255, 255, 255, 0.85);
+  --hairline-white-dark: rgba(255, 255, 255, 0.14);
+  --hairline-white-dark-strong: rgba(255, 255, 255, 0.24);
+
+  /* Atmospheric Pastel Gradient Orbs (Voice & Acoustic Presence) */
+  --orb-mint: #a7e5d3;
+  --orb-peach: #f4c5a8;
+  --orb-lavender: #c8b8e0;
+  --orb-sky: #bae6fd;
+  --orb-rose: #f7c5cc;
+  --orb-cobalt: #2563eb;
+
+  /* Platform Sub-Identity Accents (Restrained, Contextual Only) */
+  --accent-agents-blue: #1d4ed8;
+  --accent-voice-amber: #ea580c;
+  --accent-api-mono: #171717;
+
+  /* Multi-Layered Whisper-Light Shadow System */
+  --shadow-white-pill:
+    rgba(0, 0, 0, 0.36) 0px 0px 1px 0px,
+    rgba(0, 0, 0, 0.04) 0px 1px 1px 0px,
+    rgba(0, 0, 0, 0.05) 0px 2px 4px 0px;
+  --shadow-editorial-card:
+    rgba(0, 0, 0, 0.08) 0px 0px 0px 1px,
+    rgba(0, 0, 0, 0.03) 0px 2px 4px 0px,
+    rgba(0, 0, 0, 0.03) 0px 8px 24px -4px;
+  --shadow-playground-elevated:
+    rgba(255, 255, 255, 0.9) 0px 1px 0px 0px inset,
+    rgba(0, 0, 0, 0.09) 0px 0px 0px 1px,
+    rgba(78, 50, 23, 0.05) 0px 12px 32px -8px,
+    rgba(0, 0, 0, 0.04) 0px 4px 12px -2px;
+  --shadow-warm-button:
+    rgba(0, 0, 0, 0.075) 0px 0px 0px 0.5px inset,
+    rgba(78, 50, 23, 0.05) 0px 6px 16px 0px;
+  --shadow-inset-hairline: rgba(0, 0, 0, 0.075) 0px 0px 0px 0.5px inset;
+
+  /* Corner Radii */
+  --radius-none: 0px;
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 24px;
+  --radius-pill: 9999px;
+
+  /* Structural Grid Measurements */
+  --container-max: 1280px;
+  --grid-gutter: 24px;
+  --section-py-desktop: 112px;
+  --section-py-mobile: 64px;
+}
+
+/*
+  Optional Custom Display Font Override:
+  To swap in a self-hosted display typeface without refactoring components,
+  add your .woff2 file to /public/fonts/ and uncomment:
+
+  @font-face {
+    font-family: "DeduciaDisplay";
+    src: url("/fonts/deducia-display-light.woff2") format("woff2");
+    font-weight: 300;
+    font-style: normal;
+    font-display: swap;
+  }
+  :root { --font-display: "DeduciaDisplay", "DM Sans", sans-serif; }
+*/
+
+@theme inline {
+  --font-display: var(--font-display), "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-sans), "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono), "Geist Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-canvas: var(--bg-canvas);
+  --color-subtle: var(--bg-subtle);
+  --color-surface-alt: var(--bg-surface-alt);
+  --color-warm-stone: var(--bg-warm-stone);
+  --color-warm-stone-hover: var(--bg-warm-stone-hover);
+  --color-obsidian: var(--bg-obsidian);
+  --color-obsidian-elevated: var(--bg-obsidian-elevated);
+  --color-obsidian-subtle: var(--bg-obsidian-subtle);
+
+  --color-ink: var(--text-ink);
+  --color-strong: var(--text-strong);
+  --color-body: var(--text-body);
+  --color-muted: var(--text-muted);
+  --color-muted-soft: var(--text-muted-soft);
+  --color-hairline: var(--hairline-light);
+  --color-cobalt: var(--orb-cobalt);
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg-canvas);
+  color: var(--text-ink);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-ink);
+  font-family: var(--font-sans);
+  overflow-x: clip;
+}
+
+::selection {
+  background-color: rgba(37, 99, 235, 0.14);
+  color: #0c0a09;
+}
+
+/* Signature Typographic Utility Classes */
+.display-mega {
+  font-family: var(--font-display);
+  font-size: clamp(2.55rem, 5.1vw, 4.35rem);
+  font-weight: 300;
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.display-section {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 3.6vw, 3rem);
+  font-weight: 300;
+  line-height: 1.08;
+  letter-spacing: -0.032em;
+  text-wrap: balance;
+}
+
+.display-sub {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2.4vw, 2.125rem);
+  font-weight: 300;
+  line-height: 1.14;
+  letter-spacing: -0.025em;
+}
+
+.title-card {
+  font-family: var(--font-sans);
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.28;
+  letter-spacing: -0.018em;
+}
+
+.body-lead {
+  font-family: var(--font-sans);
+  font-size: clamp(1.03rem, 1.3vw, 1.175rem);
+  font-weight: 400;
+  line-height: 1.6;
+  letter-spacing: 0.005em;
+}
+
+.body-base {
+  font-family: var(--font-sans);
+  font-size: 0.96875rem;
+  font-weight: 400;
+  line-height: 1.64;
+  letter-spacing: 0.01em;
+}
+
+.eyebrow-mono {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Crisp Editorial Surfaces & Specular Inner White Lines */
+.surface-editorial-card {
+  background-color: #ffffff;
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.9),
+    var(--shadow-editorial-card);
+}
+
+.surface-playground {
+  background-color: #ffffff;
+  box-shadow: var(--shadow-playground-elevated);
+}
+
+.surface-dark-hairline {
+  background-color: var(--bg-obsidian-elevated);
+  border: 1px solid var(--hairline-white-dark);
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+}
+
+/* Atmospheric Orb Drift Keyframes */
+@keyframes orb-float-a {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(18px, -14px, 0) scale(1.06);
+  }
+}
+
+@keyframes orb-float-b {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-16px, 12px, 0) scale(0.95);
+  }
+}
+
+@keyframes pulse-soft {
+  0%,
+  100% {
+    opacity: 0.85;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.92);
+  }
+}
+
+.animate-orb-a {
+  animation: orb-float-a 14s ease-in-out infinite;
+}
+
+.animate-orb-b {
+  animation: orb-float-b 18s ease-in-out infinite;
+}
+
+.animate-pulse-soft {
+  animation: pulse-soft 2.6s ease-in-out infinite;
+}
+
+/* Custom Sleek Range Input */
+input[type="range"].deducia-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 9999px;
+  background: #e5e5e5;
+  outline: none;
+}
+
+input[type="range"].deducia-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: #0c0a09;
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+input[type="range"].deducia-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+}
+
+input[type="range"].deducia-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: #0c0a09;
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-orb-a,
+  .animate-orb-b,
+  .animate-pulse-soft {
+    animation: none !important;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
