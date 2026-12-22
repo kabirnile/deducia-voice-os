@@ -4,6 +4,8 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { GridSection } from "@/components/layout/GridSystem";
 import { EDGE_REGIONS } from "@/lib/content";
+import { GlassImageGallery } from "@/components/ui/GlassImageGallery";
+import { SUPPORT_PAGES_IMAGES } from "@/lib/mediaManifest";
 
 export const metadata: Metadata = {
   title: "System Status",
@@ -23,7 +25,7 @@ export default function StatusPage() {
   return (
     <div className="min-h-screen flex flex-col bg-white">
       <Navbar />
-      <main className="flex-1">
+      <main className="flex-1 pt-16">
         <GridSection theme="light">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
             <div>
@@ -117,6 +119,12 @@ export default function StatusPage() {
               </tbody>
             </table>
           </div>
+        </GridSection>
+        <GridSection theme="subtle">
+          <GlassImageGallery
+            items={SUPPORT_PAGES_IMAGES.slice(12, 18)}
+            columns="grid-cols-2 sm:grid-cols-3 lg:grid-cols-6"
+          />
         </GridSection>
       </main>
       <Footer />

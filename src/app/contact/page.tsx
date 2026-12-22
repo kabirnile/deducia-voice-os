@@ -4,6 +4,8 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { GridSection } from "@/components/layout/GridSystem";
 import { ContactFormClient } from "@/components/contact/ContactFormClient";
+import { GlassImageGallery } from "@/components/ui/GlassImageGallery";
+import { SUPPORT_PAGES_IMAGES } from "@/lib/mediaManifest";
 
 export const metadata: Metadata = {
   title: "Contact",
@@ -15,7 +17,7 @@ export default function ContactPage() {
   return (
     <div className="min-h-screen flex flex-col bg-white">
       <Navbar />
-      <main className="flex-1">
+      <main className="flex-1 pt-16">
         <GridSection theme="light">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
             <div className="lg:col-span-5 space-y-8">
@@ -71,6 +73,12 @@ export default function ContactPage() {
               <ContactFormClient />
             </div>
           </div>
+        </GridSection>
+        <GridSection theme="subtle">
+          <GlassImageGallery
+            items={SUPPORT_PAGES_IMAGES.slice(0, 6)}
+            columns="grid-cols-2 sm:grid-cols-3 lg:grid-cols-6"
+          />
         </GridSection>
       </main>
       <Footer />

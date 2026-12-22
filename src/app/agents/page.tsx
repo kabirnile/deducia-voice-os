@@ -1,66 +1,72 @@
 import type { Metadata } from "next";
+import { ExternalLink } from "lucide-react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { GridSection } from "@/components/layout/GridSystem";
-import { ButtonLink } from "@/components/ui/Button";
 import { AgentsOrchestration } from "@/components/home/AgentsOrchestration";
-import { IndustrySolutions } from "@/components/home/IndustrySolutions";
-import { ClosingCTABanner } from "@/components/home/ClosingCTABanner";
+import { SubpageVideoWall } from "@/components/ui/SubpageVideoWall";
+import { GlassImageGallery } from "@/components/ui/GlassImageGallery";
+import { AGENTS_PAGE_VIDEOS, AGENTS_IMAGES } from "@/lib/mediaManifest";
 
 export const metadata: Metadata = {
   title: "Deducia Agents",
   description:
-    "Deploy autonomous voice and chat agents with SIP/WebRTC telephony, visual workflow graphs, deterministic tool calling, and real-time guardrails.",
+    "Autonomous voice and chat orchestration over WebRTC & SIP with deterministic guardrails and visual workflow graphs.",
 };
 
 export default function AgentsPage() {
   return (
     <div className="min-h-screen flex flex-col bg-white">
       <Navbar />
-      <main className="flex-1">
+      <main className="flex-1 pt-16">
         <GridSection theme="light">
-          <div className="max-w-[780px]">
-            <span className="eyebrow-mono">Product · Deducia Agents</span>
-            <h1 className="display-mega text-[#0c0a09] mt-4">
-              Autonomous voice agents that act within deterministic rules.
-            </h1>
-            <p className="body-lead text-[#4e4e4e] mt-6 max-w-[650px]">
-              Go beyond prompt-and-pray voice bots. Deducia Agents fuses semantic
-              turn-taking, signed webhook tools, pre-synthesis policy guardrails,
-              and native SIP REFER human handoff into one auditable runtime.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <ButtonLink href="/dashboard" variant="primary-black" size="lg">
-                Build an Agent
-              </ButtonLink>
-              <ButtonLink href="/contact" variant="secondary-white" size="lg">
-                Request Architecture Review
-              </ButtonLink>
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <div>
+              <span className="eyebrow-mono">Platform · Deducia Agents</span>
+              <h1 className="display-mega text-[#0c0a09] mt-3 max-w-[780px]">
+                Agents that listen, verify, and act.
+              </h1>
             </div>
+            <a
+              href="https://app.deducia.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 h-11 px-6 rounded-full bg-[#0c0a09] text-white text-[14px] font-medium hover:bg-[#292524] shrink-0 w-fit"
+            >
+              Build in app.deducia.com
+              <ExternalLink className="w-4 h-4" />
+            </a>
           </div>
         </GridSection>
 
-        <GridSection theme="subtle" noPadding>
-          <div className="grid grid-cols-1 md:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-[#e5e5e5]">
-            {[
-              { k: "< 75ms", v: "Target First-Byte Audio" },
-              { k: "< 15ms", v: "Barge-In Cancellation" },
-              { k: "TLS/SRTP", v: "Encrypted SIP Telephony" },
-              { k: "BYO-LLM", v: "Bring Any Reasoning Model" },
-            ].map((item) => (
-              <div key={item.v} className="p-8 bg-white">
-                <p className="font-display text-[30px] font-light tracking-[-0.03em] text-[#0c0a09]">
-                  {item.k}
-                </p>
-                <p className="text-[13px] text-[#777169] mt-1">{item.v}</p>
-              </div>
-            ))}
+        <GridSection theme="subtle">
+          <div className="mb-8">
+            <span className="eyebrow-mono">Agent Showcases · 4 Reels</span>
+            <h2 className="display-section text-[#0c0a09] mt-2">
+              Autonomous motion flows.
+            </h2>
           </div>
+          <SubpageVideoWall
+            videos={AGENTS_PAGE_VIDEOS}
+            columns="grid-cols-1 md:grid-cols-2"
+            aspectOverride="aspect-video"
+          />
         </GridSection>
 
         <AgentsOrchestration />
-        <IndustrySolutions />
-        <ClosingCTABanner />
+
+        <GridSection theme="subtle">
+          <div className="mb-8">
+            <span className="eyebrow-mono">Blueprint Gallery · 28 Frames</span>
+            <h2 className="display-section text-[#0c0a09] mt-2">
+              Visual workflow aesthetics.
+            </h2>
+          </div>
+          <GlassImageGallery
+            items={AGENTS_IMAGES}
+            columns="grid-cols-2 sm:grid-cols-4 lg:grid-cols-7"
+          />
+        </GridSection>
       </main>
       <Footer />
     </div>

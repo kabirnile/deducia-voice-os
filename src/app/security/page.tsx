@@ -4,6 +4,8 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { GridSection } from "@/components/layout/GridSystem";
 import { ButtonLink } from "@/components/ui/Button";
+import { GlassImageGallery } from "@/components/ui/GlassImageGallery";
+import { SUPPORT_PAGES_IMAGES } from "@/lib/mediaManifest";
 
 export const metadata: Metadata = {
   title: "Security, Trust & Acceptable Use",
@@ -48,7 +50,7 @@ export default function SecurityPage() {
   return (
     <div className="min-h-screen flex flex-col bg-white">
       <Navbar />
-      <main className="flex-1">
+      <main className="flex-1 pt-16">
         <GridSection theme="light">
           <div className="max-w-[760px]">
             <span className="eyebrow-mono">Trust Center &amp; Security</span>
@@ -117,6 +119,12 @@ export default function SecurityPage() {
               </ButtonLink>
             </div>
           </div>
+        </GridSection>
+        <GridSection theme="subtle">
+          <GlassImageGallery
+            items={SUPPORT_PAGES_IMAGES.slice(6, 12)}
+            columns="grid-cols-2 sm:grid-cols-3 lg:grid-cols-6"
+          />
         </GridSection>
       </main>
       <Footer />

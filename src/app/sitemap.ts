@@ -10,9 +10,6 @@ const ROUTES = [
   "/research",
   "/about",
   "/contact",
-  "/dashboard",
-  "/login",
-  "/signup",
   "/terms",
   "/privacy",
   "/security",
@@ -26,6 +23,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     url: `${baseUrl}${route}`,
     lastModified: now,
     changeFrequency: route === "" ? "weekly" : "monthly",
-    priority: route === "" ? 1.0 : route === "/dashboard" || route === "/docs" ? 0.9 : 0.75,
+    priority: route === "" ? 1.0 : route === "/docs" || route === "/voice-os" ? 0.9 : 0.75,
   }));
 }

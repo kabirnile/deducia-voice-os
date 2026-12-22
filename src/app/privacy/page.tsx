@@ -65,7 +65,7 @@ export default function PrivacyPage() {
   return (
     <div className="min-h-screen flex flex-col bg-white">
       <Navbar />
-      <main className="flex-1">
+      <main className="flex-1 pt-16">
         <div className="max-w-[1280px] mx-auto border-x border-[#e5e5e5] grid grid-cols-1 lg:grid-cols-12">
           <aside className="lg:col-span-4 border-b lg:border-b-0 lg:border-r border-[#e5e5e5] bg-[#faf9f8] p-6 sm:p-8">
             <div className="lg:sticky lg:top-24 space-y-5">

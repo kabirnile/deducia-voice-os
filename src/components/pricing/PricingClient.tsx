@@ -204,12 +204,13 @@ export function PricingClient() {
               </div>
             </div>
             <ButtonLink
-              href="/signup"
+              href="https://app.deducia.com"
+              external
               variant="dark-white"
               size="md"
               className="w-full"
             >
-              Launch with 10,000 Free Credits
+              Launch app.deducia.com
             </ButtonLink>
           </div>
         </div>

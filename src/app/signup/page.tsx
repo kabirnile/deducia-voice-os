@@ -1,11 +1,7 @@
-import type { Metadata } from "next";
-import { AuthCardClient } from "@/components/auth/AuthCardClient";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = {
-  title: "Sign Up",
-  description: "Create your free Deducia Voice OS workspace.",
-};
+export const dynamic = "force-dynamic";
 
-export default function SignupPage() {
-  return <AuthCardClient mode="signup" />;
+export default function SignupRedirectPage() {
+  redirect("https://app.deducia.com");
 }

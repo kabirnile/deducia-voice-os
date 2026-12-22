@@ -2,46 +2,46 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Check } from "lucide-react";
+import { Check, ExternalLink } from "lucide-react";
 import { DeduciaBrandMark } from "@/components/brand/DeduciaBrandMark";
 
 const FOOTER_COLUMNS = [
   {
     heading: "Platform",
     links: [
-      { label: "Deducia Voice OS", href: "/voice-os" },
-      { label: "Deducia Agents", href: "/agents" },
-      { label: "Deducia Core API", href: "/developers" },
-      { label: "Studio Dashboard", href: "/dashboard" },
-      { label: "Pricing", href: "/pricing" },
+      { label: "Deducia Voice OS", href: "/voice-os", external: false },
+      { label: "Deducia Agents", href: "/agents", external: false },
+      { label: "Deducia Core API", href: "/developers", external: false },
+      { label: "Cloud Dashboard", href: "https://app.deducia.com", external: true },
+      { label: "Pricing", href: "/pricing", external: false },
     ],
   },
   {
     heading: "Developers",
     links: [
-      { label: "API Documentation", href: "/docs" },
-      { label: "Streaming WebSockets", href: "/docs#websockets" },
-      { label: "SDK Reference", href: "/docs#sdks" },
-      { label: "System Status", href: "/status" },
+      { label: "API Documentation", href: "/docs", external: false },
+      { label: "Streaming WebSockets", href: "/docs#websockets", external: false },
+      { label: "SDK Reference", href: "/docs#sdks", external: false },
+      { label: "System Status", href: "/status", external: false },
       { label: "GitHub", href: "https://github.com/kabirnile", external: true },
     ],
   },
   {
     heading: "Company",
     links: [
-      { label: "About Deducia", href: "/about" },
-      { label: "Research Journal", href: "/research" },
-      { label: "Security & Trust", href: "/security" },
-      { label: "Contact Us", href: "/contact" },
+      { label: "About Deducia", href: "/about", external: false },
+      { label: "Research Journal", href: "/research", external: false },
+      { label: "Security & Trust", href: "/security", external: false },
+      { label: "Contact Us", href: "/contact", external: false },
     ],
   },
   {
     heading: "Legal",
     links: [
-      { label: "Terms & Conditions", href: "/terms" },
-      { label: "Privacy Policy", href: "/privacy" },
-      { label: "Acceptable Use & Safety", href: "/security#aup" },
-      { label: "Data Processing", href: "/privacy#dpa" },
+      { label: "Terms & Conditions", href: "/terms", external: false },
+      { label: "Privacy Policy", href: "/privacy", external: false },
+      { label: "Acceptable Use", href: "/security#aup", external: false },
+      { label: "Data Processing", href: "/privacy#dpa", external: false },
     ],
   },
 ];
@@ -60,41 +60,45 @@ export function Footer() {
   return (
     <footer className="w-full bg-white border-t border-[#e5e5e5]">
       <div className="max-w-[1280px] mx-auto border-x border-[#e5e5e5]">
-        <div className="px-5 sm:px-8 lg:px-12 py-16 md:py-20 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-12 lg:gap-8">
-          {/* Brand Column (Span 2) */}
+        <div className="px-5 sm:px-8 lg:px-12 py-14 md:py-18 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-10 lg:gap-8">
           <div className="lg:col-span-2 flex flex-col gap-5">
             <Link href="/" className="w-fit">
               <DeduciaBrandMark size={26} />
             </Link>
-            <p className="text-[14px] leading-[1.6] text-[#777169] max-w-[300px]">
-              The AI Voice OS and autonomous agentic infrastructure platform by
-              Deducia, Inc.
+            <p className="text-[13.5px] leading-[1.6] text-[#777169] max-w-[290px]">
+              Intelligence in motion. Autonomous voice infrastructure and
+              cinematic AI by Deducia, Inc.
             </p>
+            <div className="flex flex-wrap gap-2">
+              <Link
+                href="/status"
+                className="inline-flex items-center gap-2 rounded-full bg-[#f5f3f1] border border-black/[0.06] px-3 py-1.5 text-[11.5px] font-mono text-[#292524] hover:bg-[#ece8e4]"
+              >
+                <span className="w-2 h-2 rounded-full bg-[#10b981] animate-pulse-soft" />
+                Operational
+              </Link>
+              <a
+                href="https://app.deducia.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#0c0a09] text-white px-3 py-1.5 text-[11.5px] font-mono hover:bg-[#292524]"
+              >
+                app.deducia.com
+                <ExternalLink className="w-3 h-3" />
+              </a>
+            </div>
 
-            {/* Operational status pill */}
-            <Link
-              href="/status"
-              className="inline-flex items-center gap-2 w-fit rounded-full bg-[#f5f3f1] border border-black/[0.06] px-3 py-1.5 text-[12px] font-mono text-[#292524] hover:bg-[#ece8e4] transition-colors"
-            >
-              <span className="w-2 h-2 rounded-full bg-[#10b981] animate-pulse-soft" />
-              All Systems Operational
-            </Link>
-
-            {/* Changelog / Newsletter */}
-            <div className="pt-2 max-w-[320px]">
+            <div className="pt-1 max-w-[310px]">
               <p className="eyebrow-mono mb-2">Release Dispatches</p>
               {subscribed ? (
-                <div className="inline-flex items-center gap-2 text-[13px] text-[#047857] bg-[#ecfdf5] border border-[#a7f3d0] rounded-full px-3.5 py-2">
-                  <Check className="w-3.5 h-3.5" strokeWidth={2} />
-                  Subscribed to engineering updates.
+                <div className="inline-flex items-center gap-2 text-[12.5px] text-[#047857] bg-[#ecfdf5] border border-[#a7f3d0] rounded-full px-3.5 py-2">
+                  <Check className="w-3.5 h-3.5" />
+                  Subscribed.
                 </div>
               ) : (
-                <form
-                  onSubmit={handleSubscribe}
-                  className="flex items-center gap-2"
-                >
+                <form onSubmit={handleSubscribe} className="flex gap-2">
                   <label htmlFor="footer-email" className="sr-only">
-                    Email address for changelog updates
+                    Email address
                   </label>
                   <input
                     id="footer-email"
@@ -103,23 +107,22 @@ export function Footer() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@company.com"
-                    className="h-9 flex-1 min-w-0 rounded-full border border-[#e5e5e5] bg-[#faf9f8] px-3.5 text-[13.5px] text-[#0c0a09] placeholder:text-[#a8a29e] focus:outline-none focus:border-[#0c0a09] transition-colors"
+                    className="h-9 flex-1 min-w-0 rounded-full border border-[#e5e5e5] bg-[#faf9f8] px-3.5 text-[13px] focus:outline-none focus:border-[#0c0a09]"
                   />
                   <button
                     type="submit"
-                    className="h-9 px-4 rounded-full bg-[#000000] text-white text-[13px] font-normal hover:bg-[#292524] transition-colors cursor-pointer shrink-0"
+                    className="h-9 px-4 rounded-full bg-[#0c0a09] text-white text-[12.5px] hover:bg-[#292524] cursor-pointer shrink-0"
                   >
-                    Subscribe
+                    Join
                   </button>
                 </form>
               )}
             </div>
           </div>
 
-          {/* 4 Navigation Columns */}
           {FOOTER_COLUMNS.map((col) => (
-            <div key={col.heading} className="space-y-4">
-              <h3 className="text-[13px] font-medium text-[#0c0a09] tracking-[-0.01em]">
+            <div key={col.heading} className="space-y-3.5">
+              <h3 className="text-[13px] font-medium text-[#0c0a09]">
                 {col.heading}
               </h3>
               <ul className="space-y-2.5">
@@ -149,32 +152,13 @@ export function Footer() {
           ))}
         </div>
 
-        {/* Bottom Legal Bar */}
         <div className="border-t border-[#e5e5e5] px-5 sm:px-8 lg:px-12 py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-[13px] text-[#777169]">
-          <p>
-            © 2026 Deducia, Inc. All rights reserved. Built for the Agentic Voice
-            Era.
-          </p>
+          <p>© 2026 Deducia, Inc. All rights reserved.</p>
           <div className="flex flex-wrap items-center gap-5">
-            <Link href="/terms" className="hover:text-[#0c0a09] transition-colors">
-              Terms
-            </Link>
-            <Link
-              href="/privacy"
-              className="hover:text-[#0c0a09] transition-colors"
-            >
-              Privacy
-            </Link>
-            <Link
-              href="/security"
-              className="hover:text-[#0c0a09] transition-colors"
-            >
-              Security
-            </Link>
-            <a
-              href="mailto:kabirnile@gmail.com"
-              className="hover:text-[#0c0a09] transition-colors font-mono text-[12px]"
-            >
+            <Link href="/terms" className="hover:text-[#0c0a09]">Terms</Link>
+            <Link href="/privacy" className="hover:text-[#0c0a09]">Privacy</Link>
+            <Link href="/security" className="hover:text-[#0c0a09]">Security</Link>
+            <a href="mailto:kabirnile@gmail.com" className="hover:text-[#0c0a09] font-mono text-[12px]">
               kabirnile@gmail.com
             </a>
           </div>

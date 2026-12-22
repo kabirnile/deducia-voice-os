@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { DM_Sans, Inter, Geist_Mono } from "next/font/google";
+import { DeduciaAIProvider } from "@/components/ai/DeduciaAIContext";
 import "./globals.css";
 
 const dmSans = DM_Sans({
@@ -25,26 +26,26 @@ const geistMono = Geist_Mono({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#ffffff",
+  themeColor: "#08080a",
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
 };
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://deducia.com"),
   title: {
-    default: "Deducia — The AI Voice OS for Autonomous Agents",
+    default: "Deducia — Intelligence in Motion · AI Voice OS",
     template: "%s | Deducia",
   },
   description:
-    "Build, orchestrate, and deploy human-grade voice agents and real-time audio pipelines from one unified agentic operating system — engineered for sub-75ms latency, expressive speech, and deterministic tool execution.",
+    "Autonomous voice infrastructure, cinematic generative visuals, and instant AI answers — powered by Deducia Voice OS.",
   keywords: [
     "AI Voice OS",
     "Autonomous Voice Agents",
     "Realtime Speech Synthesis",
+    "Cinematic AI",
     "WebRTC Voice Infrastructure",
-    "SIP Telephony AI",
-    "Agentic Audio Platform",
     "Deducia",
   ],
   authors: [{ name: "Deducia, Inc.", url: "https://deducia.com" }],
@@ -55,23 +56,23 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: "https://deducia.com",
     siteName: "Deducia",
-    title: "Deducia — The AI Voice OS for Autonomous Agents",
+    title: "Deducia — Intelligence in Motion · AI Voice OS",
     description:
-      "Human-grade voice synthesis, autonomous agentic orchestration, and sub-75ms streaming audio APIs in one operating system.",
+      "Autonomous voice infrastructure, 50+ HD showcase reels, 220+ visual frames, and instant Gemini-powered AI answers.",
     images: [
       {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "Deducia — AI Voice OS & Autonomous Agentic Infrastructure",
+        alt: "Deducia — AI Voice OS & Cinematic Intelligence",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Deducia — The AI Voice OS for Autonomous Agents",
+    title: "Deducia — Intelligence in Motion · AI Voice OS",
     description:
-      "Build, orchestrate, and deploy human-grade voice agents and real-time audio pipelines from one unified agentic operating system.",
+      "Autonomous voice infrastructure, generative visuals, and instant AI answers.",
     images: ["/og-image.png"],
   },
   robots: {
@@ -91,7 +92,7 @@ export default function RootLayout({
       className={`${dmSans.variable} ${inter.variable} ${geistMono.variable}`}
     >
       <body className="min-h-screen bg-white text-[#0c0a09] font-sans antialiased">
-        {children}
+        <DeduciaAIProvider>{children}</DeduciaAIProvider>
       </body>
     </html>
   );

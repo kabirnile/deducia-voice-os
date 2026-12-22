@@ -28,8 +28,13 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# Env files
-.env*
+# Env files (NEVER commit real secrets)
+.env
+.env.local
+.env*.local
+.env.development.local
+.env.test.local
+.env.production.local
 !.env.example
 
 # Local E:\ cache config (keep local-only so Linux/Vercel builds use default cache)

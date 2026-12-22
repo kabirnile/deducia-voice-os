@@ -2,101 +2,70 @@ import type { Metadata } from "next";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { GridSection } from "@/components/layout/GridSystem";
-import { ButtonLink } from "@/components/ui/Button";
-import { ClosingCTABanner } from "@/components/home/ClosingCTABanner";
+import { SubpageVideoWall } from "@/components/ui/SubpageVideoWall";
+import { GlassImageGallery } from "@/components/ui/GlassImageGallery";
+import { ABOUT_PAGE_VIDEOS, ABOUT_IMAGES } from "@/lib/mediaManifest";
 
 export const metadata: Metadata = {
   title: "About Deducia",
   description:
-    "Deducia, Inc. builds the AI Voice OS and autonomous agentic infrastructure platform engineered for natural speech and deterministic reliability.",
+    "Deducia, Inc. builds the AI Voice OS and cinematic agentic infrastructure platform engineered for natural speech and instant intelligence.",
 };
 
 export default function AboutPage() {
   return (
     <div className="min-h-screen flex flex-col bg-white">
       <Navbar />
-      <main className="flex-1">
+      <main className="flex-1 pt-16">
         <GridSection theme="light">
-          <div className="max-w-[780px]">
-            <span className="eyebrow-mono">About Deducia, Inc.</span>
-            <h1 className="display-mega text-[#0c0a09] mt-4">
-              Voice is the oldest interface. We are building its operating
-              system.
-            </h1>
-            <p className="body-lead text-[#4e4e4e] mt-6 max-w-[660px]">
-              For decades, software forced people to adapt to menus, forms, and
-              hold queues. Deducia exists to turn voice into a deterministic,
-              ultra-low-latency computing primitive — uniting natural human
-              presence with verifiable agentic execution.
-            </p>
-          </div>
+          <span className="eyebrow-mono">About Deducia, Inc.</span>
+          <h1 className="display-mega text-[#0c0a09] mt-3 max-w-[820px]">
+            Voice is the oldest interface. We build its operating system.
+          </h1>
         </GridSection>
 
-        <GridSection theme="subtle" noPadding>
+        <GridSection theme="subtle">
+          <div className="mb-8">
+            <span className="eyebrow-mono">Brand Vision · 3 Films</span>
+            <h2 className="display-section text-[#0c0a09] mt-2">
+              Precision meets human warmth.
+            </h2>
+          </div>
+          <SubpageVideoWall
+            videos={ABOUT_PAGE_VIDEOS}
+            columns="grid-cols-1 md:grid-cols-3"
+            aspectOverride="aspect-[4/3]"
+          />
+        </GridSection>
+
+        <GridSection theme="light" noPadding>
           <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#e5e5e5]">
             {[
-              {
-                num: "01",
-                title: "Architectural Restraint",
-                body: "We favor clean protocols, deterministic state machines, and sub-75ms edge routing over bloated wrappers and fragile demo chains.",
-              },
-              {
-                num: "02",
-                title: "Honest Infrastructure",
-                body: "We publish clear architecture specs, label reference blueprints honestly, and treat consent, disclosure, and provenance as non-negotiable defaults.",
-              },
-              {
-                num: "03",
-                title: "Global & Sovereign Ready",
-                body: "Built from India for global engineering teams — with multilingual fidelity, regional data residency options, and pay-as-you-go accessibility.",
-              },
+              { num: "01", title: "Restraint", body: "Zero bloat. Whisper-thin typography, sub-75ms pipelines, and honest specs." },
+              { num: "02", title: "Trust", body: "Consent-first voice profiles, clear AI disclosure, and zero-retention controls." },
+              { num: "03", title: "Reach", body: "Built from India for global teams across Virginia, Frankfurt, Mumbai, Singapore, and Tokyo." },
             ].map((p) => (
-              <div key={p.num} className="p-8 sm:p-10 bg-white space-y-3">
-                <span className="font-mono text-[11px] text-[#777169]">
-                  PRINCIPLE {p.num}
-                </span>
-                <h2 className="title-card text-[#0c0a09]">{p.title}</h2>
-                <p className="text-[14.5px] text-[#4e4e4e] leading-[1.65]">
-                  {p.body}
-                </p>
+              <div key={p.num} className="p-8 sm:p-10 space-y-2">
+                <span className="font-mono text-[11px] text-[#777169]">0{p.num.slice(-1)}</span>
+                <h2 className="display-sub text-[#0c0a09]">{p.title}</h2>
+                <p className="text-[14.5px] text-[#4e4e4e] leading-relaxed">{p.body}</p>
               </div>
             ))}
           </div>
         </GridSection>
 
-        <GridSection theme="light">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            <div className="lg:col-span-5">
-              <span className="eyebrow-mono">Company Thesis</span>
-              <h2 className="display-sub text-[#0c0a09] mt-2">
-                Why we unify synthesis, listening, and tool orchestration.
-              </h2>
-            </div>
-            <div className="lg:col-span-7 space-y-4 body-base text-[#4e4e4e]">
-              <p>
-                Most voice AI failures happen in the gaps between vendors: a
-                stalled ASR handoff, a silent webhook timeout, an unchecked tool
-                call, or an awkward 1.2-second pause after a caller interrupts.
-              </p>
-              <p>
-                Deducia collapses those layers into one cohesive runtime — so
-                startups and enterprise engineering teams can deploy trustworthy
-                voice agents in days without sacrificing latency, safety, or
-                control over their chosen LLMs and telephony carriers.
-              </p>
-              <div className="pt-4 flex flex-wrap gap-3">
-                <ButtonLink href="/contact" variant="primary-black" size="md">
-                  Connect with Our Team
-                </ButtonLink>
-                <ButtonLink href="/security" variant="secondary-white" size="md">
-                  Explore Trust Center
-                </ButtonLink>
-              </div>
-            </div>
+        <GridSection theme="subtle">
+          <div className="mb-8">
+            <span className="eyebrow-mono">Culture &amp; Architecture · 26 Frames</span>
+            <h2 className="display-section text-[#0c0a09] mt-2">
+              Visual identity archive.
+            </h2>
           </div>
+          <GlassImageGallery
+            items={ABOUT_IMAGES}
+            columns="grid-cols-2 sm:grid-cols-4 lg:grid-cols-6"
+          />
         </GridSection>
-
-        <ClosingCTABanner />
       </main>
       <Footer />
     </div>

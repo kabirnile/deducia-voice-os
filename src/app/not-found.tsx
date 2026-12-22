@@ -8,7 +8,7 @@ export default function NotFound() {
   return (
     <div className="min-h-screen flex flex-col bg-white">
       <Navbar />
-      <main className="flex-1 flex">
+      <main className="flex-1 flex pt-16">
         <GridSection
           theme="light"
           className="flex-1 flex items-center"

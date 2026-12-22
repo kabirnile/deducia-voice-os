@@ -7,11 +7,11 @@ import {
   ChevronDown,
   Menu,
   X,
-  ArrowUpRight,
+  Sparkles,
+  ExternalLink,
   AudioLines,
   Bot,
   Code2,
-  LayoutGrid,
   BookOpen,
   Activity,
   ShieldCheck,
@@ -19,7 +19,7 @@ import {
   Mail,
 } from "lucide-react";
 import { DeduciaBrandMark } from "@/components/brand/DeduciaBrandMark";
-import { ButtonLink } from "@/components/ui/Button";
+import { useDeduciaAI } from "@/components/ai/DeduciaAIContext";
 import { cn } from "@/lib/utils";
 
 type DropdownId = "platform" | "developers" | "company" | null;
@@ -28,80 +28,40 @@ const PLATFORM_ITEMS = [
   {
     href: "/voice-os",
     title: "Deducia Voice OS",
-    desc: "Expressive speech synthesis, real-time streaming & vocal direction",
+    desc: "Expressive speech synthesis, 3D orb studio & 4K reels",
     icon: AudioLines,
-    tint: "bg-[#fff7ed] text-[#c2410c]",
   },
   {
     href: "/agents",
     title: "Deducia Agents",
-    desc: "Autonomous voice & chat orchestration across telephony and web",
+    desc: "Autonomous voice orchestration over SIP & WebRTC",
     icon: Bot,
-    tint: "bg-[#eff6ff] text-[#1d4ed8]",
   },
   {
     href: "/developers",
     title: "Deducia Core API",
-    desc: "Sub-75ms WebSocket, WebRTC & REST developer infrastructure",
+    desc: "Sub-75ms WebSocket, WebRTC & typed SDKs",
     icon: Code2,
-    tint: "bg-[#f5f3f1] text-[#0c0a09]",
-  },
-  {
-    href: "/dashboard",
-    title: "Studio Dashboard",
-    desc: "Unified control plane for voices, workflows & API keys",
-    icon: LayoutGrid,
-    tint: "bg-[#f0fdf4] text-[#047857]",
   },
 ];
 
 const DEV_ITEMS = [
-  {
-    href: "/developers",
-    title: "API Overview",
-    desc: "Streaming audio primitives & edge mesh architecture",
-    icon: Code2,
-  },
-  {
-    href: "/docs",
-    title: "Interactive Docs",
-    desc: "Quickstart guides, SDK references & webhook security",
-    icon: BookOpen,
-  },
-  {
-    href: "/status",
-    title: "System Status",
-    desc: "Live operational telemetry & regional latency metrics",
-    icon: Activity,
-  },
+  { href: "/developers", title: "API Overview", desc: "Edge mesh & SDKs", icon: Code2 },
+  { href: "/docs", title: "Interactive Docs", desc: "WebSockets & webhooks", icon: BookOpen },
+  { href: "/status", title: "System Status", desc: "Regional latency metrics", icon: Activity },
 ];
 
 const COMPANY_ITEMS = [
-  {
-    href: "/about",
-    title: "About Deducia",
-    desc: "Our thesis on voice-native autonomous computing",
-    icon: Building2,
-  },
-  {
-    href: "/security",
-    title: "Security & Trust",
-    desc: "Guardrails, provenance, consent & zero-retention controls",
-    icon: ShieldCheck,
-  },
-  {
-    href: "/contact",
-    title: "Contact Sales",
-    desc: "Enterprise SLA, custom residency & solutions architecture",
-    icon: Mail,
-  },
+  { href: "/about", title: "About Deducia", desc: "Vision & thesis", icon: Building2 },
+  { href: "/security", title: "Security & Trust", desc: "Consent & guardrails", icon: ShieldCheck },
+  { href: "/contact", title: "Contact", desc: "Enterprise & partnerships", icon: Mail },
 ];
 
-export function Navbar() {
+export function Navbar({ overlayHero = false }: { overlayHero?: boolean }) {
   const pathname = usePathname();
+  const { openAIChat } = useDeduciaAI();
   const [openMenu, setOpenMenu] = useState<DropdownId>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [mobileExpanded, setMobileExpanded] = useState<DropdownId>("platform");
   const [scrolled, setScrolled] = useState(false);
   const [lastPathname, setLastPathname] = useState(pathname);
   const navRef = useRef<HTMLElement | null>(null);
@@ -113,14 +73,14 @@ export function Navbar() {
   }
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
+    const onScroll = () => setScrolled(window.scrollY > 56);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
+    const handleOutside = (e: MouseEvent) => {
       if (navRef.current && !navRef.current.contains(e.target as Node)) {
         setOpenMenu(null);
       }
@@ -131,167 +91,129 @@ export function Navbar() {
         setMobileOpen(false);
       }
     };
-    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("mousedown", handleOutside);
     document.addEventListener("keydown", handleKey);
     return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("mousedown", handleOutside);
       document.removeEventListener("keydown", handleKey);
     };
   }, []);
 
-  const toggleMenu = (id: DropdownId) => {
-    setOpenMenu((prev) => (prev === id ? null : id));
-  };
+  const darkGlass = overlayHero && !scrolled && !mobileOpen;
 
   return (
     <header
       ref={navRef}
       className={cn(
-        "sticky top-0 z-50 w-full border-b border-[#e5e5e5] transition-colors duration-200",
-        scrolled ? "bg-white/92 backdrop-blur-md" : "bg-white/88 backdrop-blur-md"
+        "fixed top-0 inset-x-0 z-50 transition-all duration-300",
+        darkGlass
+          ? "bg-black/25 backdrop-blur-xl border-b border-white/15 text-white"
+          : "bg-white/82 backdrop-blur-2xl border-b border-black/[0.08] text-[#0c0a09] shadow-[0_1px_12px_rgba(0,0,0,0.03)]"
       )}
     >
-      <div className="max-w-[1280px] mx-auto border-x border-[#e5e5e5] px-5 sm:px-8 lg:px-10 h-16 flex items-center justify-between gap-4">
-        {/* Left: Official Deducia Mark + Wordmark */}
-        <Link
-          href="/"
-          className="focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb] rounded-md"
-          aria-label="Deducia Home"
-        >
-          <DeduciaBrandMark size={26} priority />
+      <div
+        className={cn(
+          "max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-10 h-16 flex items-center justify-between gap-4 transition-colors",
+          darkGlass ? "border-x border-white/12" : "border-x border-[#e5e5e5]/80"
+        )}
+      >
+        <Link href="/" aria-label="Deducia Home" className="shrink-0">
+          <DeduciaBrandMark
+            variant={darkGlass ? "white" : "color"}
+            size={26}
+            priority
+          />
         </Link>
 
-        {/* Center: Desktop Navigation */}
+        {/* Desktop Minimal Nav */}
         <nav
           aria-label="Primary"
           className="hidden lg:flex items-center gap-1"
           onMouseLeave={() => setOpenMenu(null)}
         >
-          {/* Platform Dropdown */}
-          <div
-            className="relative"
-            onMouseEnter={() => setOpenMenu("platform")}
-          >
+          {/* Platform */}
+          <div className="relative" onMouseEnter={() => setOpenMenu("platform")}>
             <button
               type="button"
-              onClick={() => toggleMenu("platform")}
+              onClick={() => setOpenMenu(openMenu === "platform" ? null : "platform")}
               className={cn(
-                "inline-flex items-center gap-1 px-3 h-9 rounded-full text-[14px] font-normal text-[#292524] hover:text-[#000000] hover:bg-[#f5f3f1]/80 transition-colors cursor-pointer",
-                openMenu === "platform" && "bg-[#f5f3f1] text-[#000000]"
+                "inline-flex items-center gap-1 px-3 h-9 rounded-full text-[13.5px] transition-colors cursor-pointer",
+                darkGlass
+                  ? "text-white/85 hover:text-white hover:bg-white/10"
+                  : "text-[#292524] hover:text-[#000000] hover:bg-[#f5f3f1]"
               )}
               aria-expanded={openMenu === "platform"}
             >
               Platform
-              <ChevronDown
-                className={cn(
-                  "w-3.5 h-3.5 opacity-60 transition-transform duration-150",
-                  openMenu === "platform" && "rotate-180"
-                )}
-                strokeWidth={1.6}
-              />
+              <ChevronDown className={cn("w-3.5 h-3.5 opacity-65 transition-transform", openMenu === "platform" && "rotate-180")} strokeWidth={1.6} />
             </button>
             {openMenu === "platform" && (
-              <div className="absolute left-0 top-full pt-2.5 w-[560px]">
-                <div className="rounded-2xl bg-white p-3 surface-playground">
-                  <div className="px-3 pt-1.5 pb-2.5 flex items-center justify-between border-b border-[#e5e5e5]/80">
-                    <span className="eyebrow-mono">Deducia Platform Suite</span>
-                    <Link
-                      href="/dashboard"
-                      className="text-[12px] text-[#4e4e4e] hover:text-[#0c0a09] inline-flex items-center gap-1"
-                    >
-                      Launch Studio
-                      <ArrowUpRight className="w-3 h-3" strokeWidth={1.6} />
-                    </Link>
-                  </div>
-                  <div className="grid grid-cols-2 gap-1 pt-2">
-                    {PLATFORM_ITEMS.map((item) => {
-                      const Icon = item.icon;
-                      return (
-                        <Link
-                          key={item.href}
-                          href={item.href}
-                          className="group flex items-start gap-3 p-3 rounded-xl hover:bg-[#f5f3f1]/85 transition-colors"
-                        >
-                          <span
-                            className={cn(
-                              "w-9 h-9 rounded-lg flex items-center justify-center shrink-0 mt-0.5",
-                              item.tint
-                            )}
-                          >
-                            <Icon className="w-4 h-4" strokeWidth={1.6} />
+              <div className="absolute left-0 top-full pt-2.5 w-[340px]">
+                <div className="rounded-2xl bg-white/92 backdrop-blur-2xl border border-white/80 p-2 shadow-[0_24px_60px_rgba(0,0,0,0.18)] text-[#0c0a09]">
+                  {PLATFORM_ITEMS.map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        className="flex items-start gap-3 p-3 rounded-xl hover:bg-[#f5f3f1] transition-colors"
+                      >
+                        <Icon className="w-4 h-4 mt-0.5 text-[#0c0a09] shrink-0" strokeWidth={1.5} />
+                        <span>
+                          <span className="block text-[13.5px] font-medium leading-snug">
+                            {item.title}
                           </span>
-                          <span className="min-w-0">
-                            <span className="block text-[14px] font-medium text-[#0c0a09] leading-snug">
-                              {item.title}
-                            </span>
-                            <span className="block text-[12.5px] text-[#777169] leading-[1.45] mt-0.5">
-                              {item.desc}
-                            </span>
+                          <span className="block text-[12px] text-[#777169] mt-0.5">
+                            {item.desc}
                           </span>
-                        </Link>
-                      );
-                    })}
-                  </div>
+                        </span>
+                      </Link>
+                    );
+                  })}
                 </div>
               </div>
             )}
           </div>
 
           <Link
-            href="/agents"
+            href="/#cinema-wall"
             className={cn(
-              "inline-flex items-center px-3 h-9 rounded-full text-[14px] font-normal text-[#292524] hover:text-[#000000] hover:bg-[#f5f3f1]/80 transition-colors",
-              pathname === "/agents" && "text-[#000000] font-medium"
+              "inline-flex items-center px-3 h-9 rounded-full text-[13.5px] transition-colors",
+              darkGlass
+                ? "text-white/85 hover:text-white hover:bg-white/10"
+                : "text-[#292524] hover:text-[#000000] hover:bg-[#f5f3f1]"
             )}
           >
-            Agents
+            Showcase
           </Link>
 
-          {/* Developers Dropdown */}
-          <div
-            className="relative"
-            onMouseEnter={() => setOpenMenu("developers")}
-          >
+          {/* Developers */}
+          <div className="relative" onMouseEnter={() => setOpenMenu("developers")}>
             <button
               type="button"
-              onClick={() => toggleMenu("developers")}
+              onClick={() => setOpenMenu(openMenu === "developers" ? null : "developers")}
               className={cn(
-                "inline-flex items-center gap-1 px-3 h-9 rounded-full text-[14px] font-normal text-[#292524] hover:text-[#000000] hover:bg-[#f5f3f1]/80 transition-colors cursor-pointer",
-                openMenu === "developers" && "bg-[#f5f3f1] text-[#000000]"
+                "inline-flex items-center gap-1 px-3 h-9 rounded-full text-[13.5px] transition-colors cursor-pointer",
+                darkGlass
+                  ? "text-white/85 hover:text-white hover:bg-white/10"
+                  : "text-[#292524] hover:text-[#000000] hover:bg-[#f5f3f1]"
               )}
               aria-expanded={openMenu === "developers"}
             >
               Developers
-              <ChevronDown
-                className={cn(
-                  "w-3.5 h-3.5 opacity-60 transition-transform duration-150",
-                  openMenu === "developers" && "rotate-180"
-                )}
-                strokeWidth={1.6}
-              />
+              <ChevronDown className={cn("w-3.5 h-3.5 opacity-65 transition-transform", openMenu === "developers" && "rotate-180")} strokeWidth={1.6} />
             </button>
             {openMenu === "developers" && (
-              <div className="absolute left-0 top-full pt-2.5 w-[310px]">
-                <div className="rounded-2xl bg-white p-2 surface-playground">
+              <div className="absolute left-0 top-full pt-2.5 w-[280px]">
+                <div className="rounded-2xl bg-white/92 backdrop-blur-2xl border border-white/80 p-2 shadow-[0_24px_60px_rgba(0,0,0,0.18)] text-[#0c0a09]">
                   {DEV_ITEMS.map((item) => {
                     const Icon = item.icon;
                     return (
-                      <Link
-                        key={item.href}
-                        href={item.href}
-                        className="flex items-start gap-3 p-3 rounded-xl hover:bg-[#f5f3f1]/85 transition-colors"
-                      >
-                        <Icon
-                          className="w-4 h-4 text-[#292524] shrink-0 mt-0.5"
-                          strokeWidth={1.5}
-                        />
+                      <Link key={item.href} href={item.href} className="flex items-start gap-3 p-3 rounded-xl hover:bg-[#f5f3f1]">
+                        <Icon className="w-4 h-4 mt-0.5 shrink-0" strokeWidth={1.5} />
                         <span>
-                          <span className="block text-[14px] font-medium text-[#0c0a09] leading-snug">
-                            {item.title}
-                          </span>
-                          <span className="block text-[12.5px] text-[#777169] leading-[1.4] mt-0.5">
-                            {item.desc}
-                          </span>
+                          <span className="block text-[13.5px] font-medium">{item.title}</span>
+                          <span className="block text-[12px] text-[#777169]">{item.desc}</span>
                         </span>
                       </Link>
                     );
@@ -304,8 +226,10 @@ export function Navbar() {
           <Link
             href="/research"
             className={cn(
-              "inline-flex items-center px-3 h-9 rounded-full text-[14px] font-normal text-[#292524] hover:text-[#000000] hover:bg-[#f5f3f1]/80 transition-colors",
-              pathname === "/research" && "text-[#000000] font-medium"
+              "inline-flex items-center px-3 h-9 rounded-full text-[13.5px] transition-colors",
+              darkGlass
+                ? "text-white/85 hover:text-white hover:bg-white/10"
+                : "text-[#292524] hover:text-[#000000] hover:bg-[#f5f3f1]"
             )}
           >
             Research
@@ -314,58 +238,42 @@ export function Navbar() {
           <Link
             href="/pricing"
             className={cn(
-              "inline-flex items-center px-3 h-9 rounded-full text-[14px] font-normal text-[#292524] hover:text-[#000000] hover:bg-[#f5f3f1]/80 transition-colors",
-              pathname === "/pricing" && "text-[#000000] font-medium"
+              "inline-flex items-center px-3 h-9 rounded-full text-[13.5px] transition-colors",
+              darkGlass
+                ? "text-white/85 hover:text-white hover:bg-white/10"
+                : "text-[#292524] hover:text-[#000000] hover:bg-[#f5f3f1]"
             )}
           >
             Pricing
           </Link>
 
-          {/* Company Dropdown */}
-          <div
-            className="relative"
-            onMouseEnter={() => setOpenMenu("company")}
-          >
+          {/* Company */}
+          <div className="relative" onMouseEnter={() => setOpenMenu("company")}>
             <button
               type="button"
-              onClick={() => toggleMenu("company")}
+              onClick={() => setOpenMenu(openMenu === "company" ? null : "company")}
               className={cn(
-                "inline-flex items-center gap-1 px-3 h-9 rounded-full text-[14px] font-normal text-[#292524] hover:text-[#000000] hover:bg-[#f5f3f1]/80 transition-colors cursor-pointer",
-                openMenu === "company" && "bg-[#f5f3f1] text-[#000000]"
+                "inline-flex items-center gap-1 px-3 h-9 rounded-full text-[13.5px] transition-colors cursor-pointer",
+                darkGlass
+                  ? "text-white/85 hover:text-white hover:bg-white/10"
+                  : "text-[#292524] hover:text-[#000000] hover:bg-[#f5f3f1]"
               )}
               aria-expanded={openMenu === "company"}
             >
               Company
-              <ChevronDown
-                className={cn(
-                  "w-3.5 h-3.5 opacity-60 transition-transform duration-150",
-                  openMenu === "company" && "rotate-180"
-                )}
-                strokeWidth={1.6}
-              />
+              <ChevronDown className={cn("w-3.5 h-3.5 opacity-65 transition-transform", openMenu === "company" && "rotate-180")} strokeWidth={1.6} />
             </button>
             {openMenu === "company" && (
-              <div className="absolute right-0 top-full pt-2.5 w-[300px]">
-                <div className="rounded-2xl bg-white p-2 surface-playground">
+              <div className="absolute right-0 top-full pt-2.5 w-[270px]">
+                <div className="rounded-2xl bg-white/92 backdrop-blur-2xl border border-white/80 p-2 shadow-[0_24px_60px_rgba(0,0,0,0.18)] text-[#0c0a09]">
                   {COMPANY_ITEMS.map((item) => {
                     const Icon = item.icon;
                     return (
-                      <Link
-                        key={item.href}
-                        href={item.href}
-                        className="flex items-start gap-3 p-3 rounded-xl hover:bg-[#f5f3f1]/85 transition-colors"
-                      >
-                        <Icon
-                          className="w-4 h-4 text-[#292524] shrink-0 mt-0.5"
-                          strokeWidth={1.5}
-                        />
+                      <Link key={item.href} href={item.href} className="flex items-start gap-3 p-3 rounded-xl hover:bg-[#f5f3f1]">
+                        <Icon className="w-4 h-4 mt-0.5 shrink-0" strokeWidth={1.5} />
                         <span>
-                          <span className="block text-[14px] font-medium text-[#0c0a09] leading-snug">
-                            {item.title}
-                          </span>
-                          <span className="block text-[12.5px] text-[#777169] leading-[1.4] mt-0.5">
-                            {item.desc}
-                          </span>
+                          <span className="block text-[13.5px] font-medium">{item.title}</span>
+                          <span className="block text-[12px] text-[#777169]">{item.desc}</span>
                         </span>
                       </Link>
                     );
@@ -376,187 +284,119 @@ export function Navbar() {
           </div>
         </nav>
 
-        {/* Right Controls */}
-        <div className="hidden lg:flex items-center gap-2.5 shrink-0">
-          <Link
-            href="/dashboard"
-            className="inline-flex items-center gap-1.5 px-2.5 h-9 text-[13.5px] text-[#4e4e4e] hover:text-[#0c0a09] transition-colors"
+        {/* Right Actions: AI Mode Popup + External app.deducia.com */}
+        <div className="hidden lg:flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => openAIChat()}
+            className={cn(
+              "inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full text-[13px] transition-all cursor-pointer",
+              darkGlass
+                ? "bg-white/14 hover:bg-white/24 border border-white/25 text-white backdrop-blur-md"
+                : "bg-[#f5f3f1] hover:bg-[#ece8e4] border border-black/[0.06] text-[#0c0a09]"
+            )}
           >
-            <LayoutGrid className="w-3.5 h-3.5" strokeWidth={1.6} />
+            <Sparkles className={cn("w-3.5 h-3.5", darkGlass ? "text-[#bae6fd]" : "text-[#2563eb]")} strokeWidth={1.7} />
+            AI Mode
+          </button>
+
+          <a
+            href="https://app.deducia.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className={cn(
+              "inline-flex items-center h-9 px-3.5 rounded-full text-[13.5px] transition-colors",
+              darkGlass
+                ? "text-white/90 hover:text-white"
+                : "text-[#292524] hover:text-[#000000]"
+            )}
+          >
             Dashboard
-          </Link>
-          <span className="h-4 w-px bg-[#e5e5e5]" aria-hidden="true" />
-          <Link
-            href="/login"
-            className="inline-flex items-center px-2.5 h-9 text-[14px] text-[#292524] hover:text-[#000000] transition-colors"
+          </a>
+
+          <a
+            href="https://app.deducia.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className={cn(
+              "inline-flex items-center gap-1.5 h-9 px-4 rounded-full text-[13.5px] font-medium transition-all active:scale-[0.98]",
+              darkGlass
+                ? "bg-white text-[#0c0a09] hover:bg-[#f0f0f0]"
+                : "bg-[#0c0a09] text-white hover:bg-[#292524]"
+            )}
           >
-            Sign in
-          </Link>
-          <ButtonLink href="/signup" variant="primary-black" size="sm">
-            Get Started
-          </ButtonLink>
+            Launch App
+            <ExternalLink className="w-3 h-3" strokeWidth={1.8} />
+          </a>
         </div>
 
-        {/* Mobile Toggle */}
-        <button
-          type="button"
-          className="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-full border border-[#e5e5e5] text-[#0c0a09] hover:bg-[#f5f3f1] cursor-pointer"
-          onClick={() => setMobileOpen((prev) => !prev)}
-          aria-label="Toggle navigation menu"
-          aria-expanded={mobileOpen}
-        >
-          {mobileOpen ? (
-            <X className="w-4 h-4" strokeWidth={1.6} />
-          ) : (
-            <Menu className="w-4 h-4" strokeWidth={1.6} />
-          )}
-        </button>
+        {/* Mobile Actions */}
+        <div className="lg:hidden flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => openAIChat()}
+            aria-label="Open Deducia AI Mode"
+            className={cn(
+              "h-9 px-3 rounded-full text-[12.5px] inline-flex items-center gap-1.5 cursor-pointer",
+              darkGlass
+                ? "bg-white/18 border border-white/30 text-white"
+                : "bg-[#f5f3f1] border border-black/[0.06] text-[#0c0a09]"
+            )}
+          >
+            <Sparkles className="w-3.5 h-3.5" strokeWidth={1.7} />
+            AI
+          </button>
+          <button
+            type="button"
+            onClick={() => setMobileOpen((o) => !o)}
+            aria-label="Toggle navigation menu"
+            className={cn(
+              "w-9 h-9 rounded-full inline-flex items-center justify-center border cursor-pointer",
+              darkGlass
+                ? "border-white/30 text-white bg-white/10"
+                : "border-[#e5e5e5] text-[#0c0a09] bg-white"
+            )}
+          >
+            {mobileOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+          </button>
+        </div>
       </div>
 
       {/* Mobile Drawer */}
       {mobileOpen && (
-        <div className="lg:hidden fixed inset-x-0 top-16 bottom-0 z-40 bg-white overflow-y-auto border-t border-[#e5e5e5]">
+        <div className="lg:hidden fixed inset-x-0 top-16 bottom-0 z-40 bg-white/96 backdrop-blur-2xl overflow-y-auto border-t border-[#e5e5e5] text-[#0c0a09]">
           <div className="divide-y divide-[#e5e5e5]">
-            <div className="px-6 py-4">
-              <button
-                type="button"
-                className="w-full flex items-center justify-between text-[15px] font-medium text-[#0c0a09] py-1 cursor-pointer"
-                onClick={() =>
-                  setMobileExpanded(mobileExpanded === "platform" ? null : "platform")
-                }
-              >
-                Platform
-                <ChevronDown
-                  className={cn(
-                    "w-4 h-4 transition-transform",
-                    mobileExpanded === "platform" && "rotate-180"
-                  )}
-                  strokeWidth={1.5}
-                />
-              </button>
-              {mobileExpanded === "platform" && (
-                <div className="mt-3 space-y-2.5 pl-1">
-                  {PLATFORM_ITEMS.map((item) => (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      className="block py-1.5"
-                    >
-                      <span className="block text-[14.5px] font-medium text-[#0c0a09]">
-                        {item.title}
-                      </span>
-                      <span className="block text-[12.5px] text-[#777169]">
-                        {item.desc}
-                      </span>
-                    </Link>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            <Link
-              href="/agents"
-              className="block px-6 py-4 text-[15px] font-medium text-[#0c0a09]"
-            >
-              Agents
-            </Link>
-
-            <div className="px-6 py-4">
-              <button
-                type="button"
-                className="w-full flex items-center justify-between text-[15px] font-medium text-[#0c0a09] py-1 cursor-pointer"
-                onClick={() =>
-                  setMobileExpanded(
-                    mobileExpanded === "developers" ? null : "developers"
-                  )
-                }
-              >
-                Developers
-                <ChevronDown
-                  className={cn(
-                    "w-4 h-4 transition-transform",
-                    mobileExpanded === "developers" && "rotate-180"
-                  )}
-                  strokeWidth={1.5}
-                />
-              </button>
-              {mobileExpanded === "developers" && (
-                <div className="mt-3 space-y-2.5 pl-1">
-                  {DEV_ITEMS.map((item) => (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      className="block py-1 text-[14.5px] text-[#292524]"
-                    >
-                      {item.title}
-                    </Link>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            <Link
-              href="/research"
-              className="block px-6 py-4 text-[15px] font-medium text-[#0c0a09]"
-            >
-              Research
-            </Link>
-            <Link
-              href="/pricing"
-              className="block px-6 py-4 text-[15px] font-medium text-[#0c0a09]"
-            >
-              Pricing
-            </Link>
-
-            <div className="px-6 py-4">
-              <button
-                type="button"
-                className="w-full flex items-center justify-between text-[15px] font-medium text-[#0c0a09] py-1 cursor-pointer"
-                onClick={() =>
-                  setMobileExpanded(mobileExpanded === "company" ? null : "company")
-                }
-              >
-                Company
-                <ChevronDown
-                  className={cn(
-                    "w-4 h-4 transition-transform",
-                    mobileExpanded === "company" && "rotate-180"
-                  )}
-                  strokeWidth={1.5}
-                />
-              </button>
-              {mobileExpanded === "company" && (
-                <div className="mt-3 space-y-2.5 pl-1">
-                  {COMPANY_ITEMS.map((item) => (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      className="block py-1 text-[14.5px] text-[#292524]"
-                    >
-                      {item.title}
-                    </Link>
-                  ))}
-                </div>
-              )}
-            </div>
-
+            <Link href="/voice-os" className="block px-6 py-4 text-[15px] font-medium">Deducia Voice OS</Link>
+            <Link href="/agents" className="block px-6 py-4 text-[15px] font-medium">Deducia Agents</Link>
+            <Link href="/developers" className="block px-6 py-4 text-[15px] font-medium">Core API &amp; SDKs</Link>
+            <Link href="/docs" className="block px-6 py-4 text-[15px] font-medium">API Docs</Link>
+            <Link href="/#cinema-wall" className="block px-6 py-4 text-[15px] font-medium">Cinema Showcase</Link>
+            <Link href="/research" className="block px-6 py-4 text-[15px] font-medium">Research</Link>
+            <Link href="/pricing" className="block px-6 py-4 text-[15px] font-medium">Pricing</Link>
+            <Link href="/about" className="block px-6 py-4 text-[15px] font-medium">About</Link>
+            <Link href="/security" className="block px-6 py-4 text-[15px] font-medium">Security &amp; Trust</Link>
+            <Link href="/contact" className="block px-6 py-4 text-[15px] font-medium">Contact</Link>
             <div className="p-6 flex flex-col gap-3">
-              <ButtonLink
-                href="/dashboard"
-                variant="primary-black"
-                size="lg"
-                className="w-full"
+              <a
+                href="https://app.deducia.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="h-11 rounded-full bg-[#0c0a09] text-white text-[14.5px] font-medium flex items-center justify-center gap-2"
               >
-                Open Voice OS Dashboard
-              </ButtonLink>
-              <ButtonLink
-                href="/login"
-                variant="secondary-white"
-                size="lg"
-                className="w-full"
+                Launch app.deducia.com
+                <ExternalLink className="w-4 h-4" />
+              </a>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  openAIChat();
+                }}
+                className="h-11 rounded-full bg-[#f5f3f1] text-[#0c0a09] text-[14.5px] flex items-center justify-center gap-2 cursor-pointer"
               >
-                Sign in
-              </ButtonLink>
+                <Sparkles className="w-4 h-4 text-[#2563eb]" />
+                Open AI Mode Chat
+              </button>
             </div>
           </div>
         </div>

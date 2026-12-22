@@ -816,7 +816,7 @@ export const PRICING_TIERS = [
     badge: "Start Free",
     description: "Explore Deducia Voice OS Studio, test live synthesis, and prototype up to two agents.",
     cta: "Open Dashboard",
-    href: "/dashboard",
+    href: "https://app.deducia.com",
     featured: false,
     features: [
       "10,000 monthly sandbox credits",
@@ -834,8 +834,8 @@ export const PRICING_TIERS = [
     priceAnnual: 0,
     badge: "Most Flexible",
     description: "Zero monthly commitment. Pure metered usage across synthesis, transcription, and agent minutes.",
-    cta: "Start Building",
-    href: "/signup",
+    cta: "Launch App",
+    href: "https://app.deducia.com",
     featured: true,
     features: [
       "$0.00 base platform fee",
@@ -853,8 +853,8 @@ export const PRICING_TIERS = [
     priceAnnual: 79,
     badge: "Production",
     description: "Built for shipping teams needing SIP trunks, higher concurrency, and collaborative RBAC.",
-    cta: "Upgrade to Scale",
-    href: "/signup",
+    cta: "Launch Scale",
+    href: "https://app.deducia.com",
     featured: false,
     features: [
       "25% volume discount on metered usage",
