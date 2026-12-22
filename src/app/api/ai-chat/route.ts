@@ -16,27 +16,32 @@ const MODEL_CASCADE = [
 ];
 
 const MODE_INSTRUCTIONS: Record<string, string> = {
-  "Deducia AI Mode":
-    "Respond in a crisp Google AI Mode style: direct lead answer followed by clean structured bullet points or short sections when helpful.",
-  "Voice OS Architect":
-    "Focus deeply on systems architecture, ultra-low-latency audio pipelines (WebRTC, SIP, Opus, WebSockets), guardrails, and production voice agent design.",
-  "Deep Research":
-    "Provide analytical, structured, nuanced explanations comparing tradeoffs, technical details, and actionable takeaways.",
-  "Quick Answers":
-    "Be ultra-concise — deliver the sharpest possible answer in 2 to 4 short sentences or a compact bullet list.",
+  "General AI":
+    "Answer clearly across any subject — technology, science, coding, business, creativity, and everyday life — with concise structured prose and clean bullet points.",
+  "Infrastructure Architect":
+    "Focus on software, SaaS, cloud runtimes, desktop apps, databases, autonomous agents, chatbots, security, and edge scaling.",
+  "Code & SaaS":
+    "Give sharp, production-ready code snippets inside fenced Markdown blocks plus concise architectural guidance.",
+  "Deep Answers":
+    "Provide structured, nuanced multi-part reasoning covering tradeoffs, key details, and concrete recommendations.",
 };
 
 const BASE_SYSTEM_INSTRUCTION =
-  "You are Deducia AI, the intelligent assistant embedded inside deducia.com (by Deducia, Inc.). You answer ANY question clearly, concisely, accurately, and helpfully across all topics — technology, science, coding, business, creative writing, everyday questions, and Deducia's AI Voice OS & autonomous agent infrastructure — in a clean Google AI Mode style with crisp formatting, short paragraphs, and bullet points. Note that the full Deducia Cloud Workspace backend at app.deducia.com is currently being finalized; if a user asks about account creation, billing, or private dashboard features, politely let them know our backend at app.deducia.com is in active rollout and they will be notified as soon as it opens, while continuing to help them immediately in this temporary session.";
+  "You are Deducia AI, the intelligent assistant embedded inside deducia.com — Deducia, Inc.'s unified infrastructure platform for software, desktop applications, enterprise SaaS, autonomous AI agents, chatbots, developer APIs, and digital products (including DED Studio at dedstudio.deducia.com, Deducia AI on Microsoft Store, Agent DED for Windows, and voice modules). You answer ANY question clearly, accurately, and concisely across all topics. Note that the full Deducia Cloud Workspace backend at app.deducia.com is rolling out soon; if a user asks about private workspace billing or accounts, kindly note that app.deducia.com is in active rollout while continuing to help immediately in this temporary session.";
 
 export async function POST(req: NextRequest) {
-  const apiKey = (process.env.GEMINI_API_KEY || "").trim();
+  const apiKey = (
+    process.env.GEMINI_API_KEY ||
+    process.env.GOOGLE_API_KEY ||
+    process.env.GOOGLE_GENERATIVE_AI_API_KEY ||
+    ""
+  ).trim();
 
   if (!apiKey) {
     return NextResponse.json(
       {
         reply:
-          "Live AI responses are awaiting the `GEMINI_API_KEY` environment variable on this deployment. Once configured in Vercel Project Settings, I will answer any question instantly. Meanwhile, explore our 4K reels or visit [app.deducia.com](https://app.deducia.com) for workspace rollout updates.",
+          "Live AI responses are awaiting the `GEMINI_API_KEY` environment variable in Vercel Project Settings. Once added, I will answer any question instantly. Meanwhile, explore our products (`DED Studio`, `Deducia AI`, `Agent DED`) or visit [app.deducia.com](https://app.deducia.com).",
         model: "config-notice",
         configured: false,
       },
@@ -48,10 +53,7 @@ export async function POST(req: NextRequest) {
   try {
     body = await req.json();
   } catch {
-    return NextResponse.json(
-      { error: "Invalid JSON request body." },
-      { status: 400 }
-    );
+    return NextResponse.json({ error: "Invalid JSON request body." }, { status: 400 });
   }
 
   const rawMessages = Array.isArray(body.messages) ? body.messages : [];
@@ -69,20 +71,15 @@ export async function POST(req: NextRequest) {
     }));
 
   if (sanitized.length === 0) {
-    return NextResponse.json(
-      { error: "Please enter a question or prompt." },
-      { status: 400 }
-    );
+    return NextResponse.json({ error: "Please enter a question or prompt." }, { status: 400 });
   }
 
-  // Gemini requires conversation to start with a user turn
   while (sanitized.length > 0 && sanitized[0].role !== "user") {
     sanitized.shift();
   }
 
   const modeExtra =
-    MODE_INSTRUCTIONS[body.mode || "Deducia AI Mode"] ||
-    MODE_INSTRUCTIONS["Deducia AI Mode"];
+    MODE_INSTRUCTIONS[body.mode || "General AI"] || MODE_INSTRUCTIONS["General AI"];
 
   const payload = {
     system_instruction: {
@@ -122,15 +119,7 @@ export async function POST(req: NextRequest) {
       if (!res.ok) {
         const errBody = await res.text().catch(() => "");
         lastErrorText = errBody.slice(0, 220) || `HTTP ${res.status}`;
-        // Retry cascade on model-not-found, rate-limit, or transient unavailability
-        if (
-          res.status === 404 ||
-          res.status === 429 ||
-          res.status === 500 ||
-          res.status === 503
-        ) {
-          continue;
-        }
+        if ([404, 429, 500, 503].includes(res.status)) continue;
         break;
       }
 
@@ -142,11 +131,7 @@ export async function POST(req: NextRequest) {
           .trim() || "";
 
       if (text) {
-        return NextResponse.json({
-          reply: text,
-          model,
-          configured: true,
-        });
+        return NextResponse.json({ reply: text, model, configured: true });
       }
     } catch (e) {
       lastErrorText = e instanceof Error ? e.message : "Network error";
@@ -157,7 +142,7 @@ export async function POST(req: NextRequest) {
   return NextResponse.json(
     {
       reply:
-        "Deducia AI is momentarily busy handling requests. Please try asking again in a few seconds while our cloud backend at app.deducia.com continues rolling out.",
+        "Deducia AI is momentarily busy. Please try again in a few seconds while our cloud workspace at app.deducia.com continues rolling out.",
       model: "fallback-notice",
       configured: true,
       upstreamStatus: lastStatus,

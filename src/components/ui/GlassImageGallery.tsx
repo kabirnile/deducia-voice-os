@@ -14,7 +14,7 @@ export interface MediaImageItem {
 
 export function GlassImageGallery({
   items,
-  columns = "grid-cols-2 sm:grid-cols-3 lg:grid-cols-5",
+  columns = "grid-cols-2 sm:grid-cols-3 lg:grid-cols-6",
   className,
 }: {
   items: MediaImageItem[];
@@ -46,12 +46,8 @@ export function GlassImageGallery({
             type="button"
             onClick={() => setSelected(img)}
             className={cn(
-              "group relative overflow-hidden rounded-[18px] bg-[#161517] border border-black/[0.06] cursor-pointer text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]",
-              img.aspect === "portrait"
-                ? "aspect-[3/4]"
-                : img.aspect === "landscape"
-                ? "aspect-[4/3]"
-                : "aspect-square"
+              "group relative overflow-hidden rounded-[18px] bg-[#0a0a0e] border border-white/[0.12] cursor-pointer text-left focus:outline-none focus-visible:ring-1 focus-visible:ring-white",
+              img.aspect === "portrait" ? "aspect-[3/4]" : "aspect-video"
             )}
           >
             <img
@@ -61,17 +57,17 @@ export function GlassImageGallery({
               decoding="async"
               className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.06]"
             />
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-between p-3.5">
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-between p-3">
               <div className="flex justify-end">
-                <span className="w-7 h-7 rounded-full bg-white/20 backdrop-blur-md border border-white/30 text-white flex items-center justify-center">
+                <span className="w-7 h-7 rounded-full bg-black/50 backdrop-blur-md border border-white/25 text-white flex items-center justify-center">
                   <Maximize2 className="w-3 h-3" strokeWidth={1.7} />
                 </span>
               </div>
-              <div>
-                <span className="block font-mono text-[9.5px] uppercase tracking-[0.08em] text-white/75">
+              <div className="min-w-0">
+                <span className="block text-[0.88rem] text-white/70 truncate">
                   {img.category}
                 </span>
-                <span className="block font-display text-[15px] font-light text-white leading-tight truncate mt-0.5">
+                <span className="block text-[1.15rem] text-white leading-tight truncate">
                   {img.title}
                 </span>
               </div>
@@ -90,14 +86,14 @@ export function GlassImageGallery({
           <div
             aria-hidden="true"
             onClick={() => setSelected(null)}
-            className="absolute inset-0 bg-black/82 backdrop-blur-xl"
+            className="absolute inset-0 bg-black/88 backdrop-blur-2xl"
           />
-          <div className="relative z-10 max-w-[920px] w-full rounded-[24px] overflow-hidden border border-white/25 bg-[#0a0a0c] shadow-[0_32px_100px_rgba(0,0,0,0.75)]">
+          <div className="relative z-10 max-w-[960px] w-full rounded-[26px] overflow-hidden border border-white/22 bg-[#050507] shadow-[0_32px_120px_rgba(0,0,0,0.9)]">
             <button
               type="button"
               onClick={() => setSelected(null)}
-              aria-label="Close image preview"
-              className="absolute top-4 right-4 z-20 w-9 h-9 rounded-full bg-black/60 hover:bg-black/80 border border-white/30 text-white flex items-center justify-center cursor-pointer"
+              aria-label="Close preview"
+              className="absolute top-4 right-4 z-20 w-9 h-9 rounded-full bg-black/65 hover:bg-black border border-white/30 text-white flex items-center justify-center cursor-pointer"
             >
               <X className="w-4 h-4" strokeWidth={1.8} />
             </button>
@@ -106,20 +102,18 @@ export function GlassImageGallery({
               alt={selected.title}
               className="w-full max-h-[76vh] object-contain bg-black"
             />
-            <div className="px-6 py-4 border-t border-white/15 bg-black/55 backdrop-blur-xl flex items-center justify-between gap-3">
+            <div className="px-6 py-4 border-t border-white/15 glass-dock flex items-center justify-between gap-3">
               <div>
-                <p className="font-display text-[20px] font-light text-white">
+                <p className="font-script text-[1.8rem] text-white leading-none py-0.5">
                   {selected.title}
                 </p>
-                <p className="font-mono text-[10.5px] uppercase tracking-[0.08em] text-white/65">
-                  {selected.category}
-                </p>
+                <p className="text-[1rem] text-white/65">{selected.category}</p>
               </div>
               <a
                 href="https://app.deducia.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="h-9 px-4 rounded-full bg-white text-[#0c0a09] text-[12.5px] font-medium inline-flex items-center"
+                className="h-10 px-5 rounded-full bg-white text-black text-[1.08rem] font-semibold inline-flex items-center"
               >
                 Open Studio
               </a>

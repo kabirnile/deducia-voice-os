@@ -1,32 +1,32 @@
 import type { Metadata, Viewport } from "next";
-import { DM_Sans, Inter, Geist_Mono } from "next/font/google";
+import { Dancing_Script, Cormorant_Garamond, IBM_Plex_Mono } from "next/font/google";
 import { DeduciaAIProvider } from "@/components/ai/DeduciaAIContext";
 import "./globals.css";
 
-const dmSans = DM_Sans({
+const dancingScript = Dancing_Script({
   subsets: ["latin"],
-  weight: ["300", "400", "500"],
-  variable: "--font-display",
-  display: "swap",
-  adjustFontFallback: true,
-});
-
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
-  variable: "--font-sans",
+  weight: ["500", "600", "700"],
+  variable: "--font-script",
   display: "swap",
 });
 
-const geistMono = Geist_Mono({
+const cormorantItalic = Cormorant_Garamond({
+  subsets: ["latin"],
+  style: ["italic"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-cursive",
+  display: "swap",
+});
+
+const ibmPlexMono = IBM_Plex_Mono({
   subsets: ["latin"],
   weight: ["400", "500"],
-  variable: "--font-mono",
+  variable: "--font-code",
   display: "swap",
 });
 
 export const viewport: Viewport = {
-  themeColor: "#08080a",
+  themeColor: "#000000",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -35,18 +35,21 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL("https://deducia.com"),
   title: {
-    default: "Deducia — Intelligence in Motion · AI Voice OS",
+    default: "Deducia — Infrastructure for Software, SaaS, AI Agents & Digital Products",
     template: "%s | Deducia",
   },
   description:
-    "Autonomous voice infrastructure, cinematic generative visuals, and instant AI answers — powered by Deducia Voice OS.",
+    "Deducia, Inc. builds unified infrastructure for software, desktop applications, enterprise SaaS, autonomous AI agents, chatbots, developer APIs, and digital products — including DED Studio, Deducia AI, and Agent DED.",
   keywords: [
-    "AI Voice OS",
-    "Autonomous Voice Agents",
-    "Realtime Speech Synthesis",
-    "Cinematic AI",
-    "WebRTC Voice Infrastructure",
     "Deducia",
+    "Deducia Infrastructure",
+    "DED Studio",
+    "Deducia AI",
+    "Agent DED",
+    "AI Agents",
+    "SaaS Infrastructure",
+    "Software Infrastructure",
+    "Autonomous Systems",
   ],
   authors: [{ name: "Deducia, Inc.", url: "https://deducia.com" }],
   creator: "Deducia, Inc.",
@@ -56,23 +59,23 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: "https://deducia.com",
     siteName: "Deducia",
-    title: "Deducia — Intelligence in Motion · AI Voice OS",
+    title: "Deducia — Infrastructure for Software, SaaS, AI Agents & Digital Products",
     description:
-      "Autonomous voice infrastructure, 50+ HD showcase reels, 220+ visual frames, and instant Gemini-powered AI answers.",
+      "Pure dark luxury infrastructure hub showcasing 100 clean HD videos, 500 enterprise images, DED Studio, Deducia AI, and Agent DED.",
     images: [
       {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "Deducia — AI Voice OS & Cinematic Intelligence",
+        alt: "Deducia — Infrastructure for Software, SaaS, AI Agents & Digital Products",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Deducia — Intelligence in Motion · AI Voice OS",
+    title: "Deducia — Infrastructure for Software, SaaS, AI Agents & Digital Products",
     description:
-      "Autonomous voice infrastructure, generative visuals, and instant AI answers.",
+      "Software, enterprise SaaS, AI agents, chatbots, and digital products by Deducia, Inc.",
     images: ["/og-image.png"],
   },
   robots: {
@@ -89,9 +92,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${dmSans.variable} ${inter.variable} ${geistMono.variable}`}
+      className={`${dancingScript.variable} ${cormorantItalic.variable} ${ibmPlexMono.variable} dark`}
     >
-      <body className="min-h-screen bg-white text-[#0c0a09] font-sans antialiased">
+      <body className="min-h-screen bg-[#000000] text-white antialiased overflow-x-clip">
         <DeduciaAIProvider>{children}</DeduciaAIProvider>
       </body>
     </html>

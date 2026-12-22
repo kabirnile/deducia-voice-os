@@ -3,117 +3,76 @@ import { CheckCircle2 } from "lucide-react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { GridSection } from "@/components/layout/GridSystem";
-import { EDGE_REGIONS } from "@/lib/content";
+import { SubpageVideoWall } from "@/components/ui/SubpageVideoWall";
 import { GlassImageGallery } from "@/components/ui/GlassImageGallery";
-import { SUPPORT_PAGES_IMAGES } from "@/lib/mediaManifest";
+import { EDGE_REGIONS } from "@/lib/content";
+import { STATUS_VIDEOS, STATUS_IMAGES } from "@/lib/mediaManifest";
 
 export const metadata: Metadata = {
   title: "System Status",
-  description:
-    "Operational health, 90-day uptime history, and regional edge latency metrics for Deducia Voice OS infrastructure.",
+  description: "Operational status and latency metrics across Deducia Infrastructure.",
 };
 
 const SERVICES = [
-  { name: "Voice OS Edge Synthesis", uptime: "99.98%", status: "Operational" },
-  { name: "Agent WebRTC Relay", uptime: "99.97%", status: "Operational" },
-  { name: "SIP Telephony Gateway", uptime: "99.96%", status: "Operational" },
-  { name: "Core REST & WebSocket API", uptime: "99.99%", status: "Operational" },
-  { name: "Studio Dashboard & Auth", uptime: "99.99%", status: "Operational" },
+  { name: "Deducia Cloud & API Core", uptime: "99.99%" },
+  { name: "DED Studio Services", uptime: "99.98%" },
+  { name: "Deducia AI & Agent Runtime", uptime: "99.97%" },
+  { name: "Voice OS Audio Module", uptime: "99.98%" },
+  { name: "app.deducia.com Rollout Gateway", uptime: "Provisioning" },
 ];
 
 export default function StatusPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-white">
+    <div className="min-h-screen flex flex-col bg-[#000000] text-white">
       <Navbar />
       <main className="flex-1 pt-16">
-        <GridSection theme="light">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+        <GridSection theme="dark">
+          <div className="flex flex-wrap items-center justify-between gap-6">
             <div>
-              <span className="eyebrow-mono">Live Infrastructure Status</span>
-              <h1 className="display-section text-[#0c0a09] mt-3">
-                All systems operational.
-              </h1>
-              <p className="body-base text-[#777169] mt-2">
-                No active incidents across any global edge region (reference
-                telemetry snapshot).
-              </p>
+              <span className="eyebrow-mono">Live Status</span>
+              <h1 className="display-mega mt-2">All Systems Operational.</h1>
             </div>
-            <div className="inline-flex items-center gap-2 rounded-full bg-[#ecfdf5] border border-[#a7f3d0] px-4 py-2 font-mono text-[12px] text-[#047857] shrink-0 w-fit">
-              <CheckCircle2 className="w-4 h-4" strokeWidth={1.8} />
-              99.98% Composite Uptime
+            <div className="glass-pill inline-flex items-center gap-2 rounded-full px-5 py-2 text-[1.12rem]">
+              <CheckCircle2 className="w-4 h-4 text-[#34d399]" />
+              99.98% Composite
             </div>
           </div>
         </GridSection>
-
         <GridSection theme="subtle" noPadding>
-          <div className="divide-y divide-[#e5e5e5]">
+          <div className="divide-y divide-white/[0.11]">
             {SERVICES.map((svc) => (
-              <div
-                key={svc.name}
-                className="bg-white px-5 sm:px-8 lg:px-12 py-6 space-y-3"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <span className="text-[15.5px] font-medium text-[#0c0a09]">
-                    {svc.name}
-                  </span>
-                  <div className="flex items-center gap-4 font-mono text-[12px]">
-                    <span className="text-[#777169]">{svc.uptime} · 90d</span>
-                    <span className="text-[#047857]">{svc.status}</span>
-                  </div>
+              <div key={svc.name} className="px-6 sm:px-10 py-6 space-y-3">
+                <div className="flex flex-wrap justify-between gap-3 text-[1.28rem]">
+                  <span className="text-white">{svc.name}</span>
+                  <span className="text-[#34d399]">{svc.uptime}</span>
                 </div>
-                <div className="flex items-center gap-[3px] h-6">
-                  {Array.from({ length: 60 }, (_, i) => (
-                    <span
-                      key={i}
-                      className="flex-1 h-full rounded-[2px] bg-[#10b981]/80 hover:bg-[#059669] transition-colors"
-                    />
+                <div className="flex gap-[3px] h-5">
+                  {Array.from({ length: 48 }, (_, i) => (
+                    <span key={i} className="flex-1 h-full rounded-[2px] bg-[#10b981]/75" />
                   ))}
-                </div>
-                <div className="flex justify-between font-mono text-[10px] text-[#a8a29e]">
-                  <span>90 days ago</span>
-                  <span>Today</span>
                 </div>
               </div>
             ))}
           </div>
         </GridSection>
-
-        <GridSection theme="light" noPadding>
-          <div className="px-5 sm:px-8 lg:px-12 py-10 border-b border-[#e5e5e5]">
-            <span className="eyebrow-mono">Regional Edge Mesh Latency</span>
-            <h2 className="display-sub text-[#0c0a09] mt-2">
-              Time-to-first-audio (TTFA) targets by region
-            </h2>
-          </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-[14px]">
+        <GridSection theme="light">
+          <div className="overflow-x-auto rounded-2xl glass-surface">
+            <table className="w-full text-left border-collapse text-[1.16rem]">
               <thead>
-                <tr className="border-b border-[#e5e5e5] bg-[#faf9f8] font-mono text-[11px] uppercase text-[#777169]">
-                  <th className="px-6 py-3.5">Region</th>
-                  <th className="px-6 py-3.5">Edge Code</th>
-                  <th className="px-6 py-3.5">Median Relay RTT</th>
-                  <th className="px-6 py-3.5">Utilization</th>
-                  <th className="px-6 py-3.5">Health</th>
+                <tr className="border-b border-white/[0.14] text-white/60">
+                  <th className="px-6 py-4">Region</th>
+                  <th className="px-6 py-4">Code</th>
+                  <th className="px-6 py-4">Median RTT</th>
+                  <th className="px-6 py-4">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#e5e5e5]">
+              <tbody className="divide-y divide-white/[0.1]">
                 {EDGE_REGIONS.map((r) => (
                   <tr key={r.code}>
-                    <td className="px-6 py-4 font-medium text-[#0c0a09]">
-                      {r.city}
-                    </td>
-                    <td className="px-6 py-4 font-mono text-[12px] text-[#777169]">
-                      {r.code}
-                    </td>
-                    <td className="px-6 py-4 font-mono text-[12.5px] text-[#047857]">
-                      {r.latencyMs}ms
-                    </td>
-                    <td className="px-6 py-4 font-mono text-[12.5px] text-[#4e4e4e]">
-                      {r.load}%
-                    </td>
-                    <td className="px-6 py-4 font-mono text-[12px] text-[#047857]">
-                      {r.status}
-                    </td>
+                    <td className="px-6 py-4 text-white">{r.city}</td>
+                    <td className="px-6 py-4 code-strict text-[12px] text-white/65">{r.code}</td>
+                    <td className="px-6 py-4 text-[#34d399]">{r.latencyMs}ms</td>
+                    <td className="px-6 py-4 text-white/85">{r.status}</td>
                   </tr>
                 ))}
               </tbody>
@@ -121,10 +80,10 @@ export default function StatusPage() {
           </div>
         </GridSection>
         <GridSection theme="subtle">
-          <GlassImageGallery
-            items={SUPPORT_PAGES_IMAGES.slice(12, 18)}
-            columns="grid-cols-2 sm:grid-cols-3 lg:grid-cols-6"
-          />
+          <SubpageVideoWall videos={STATUS_VIDEOS} columns="grid-cols-1 md:grid-cols-2" aspectOverride="aspect-video" />
+        </GridSection>
+        <GridSection theme="light">
+          <GlassImageGallery items={STATUS_IMAGES} columns="grid-cols-2 sm:grid-cols-4" />
         </GridSection>
       </main>
       <Footer />

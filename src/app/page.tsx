@@ -2,19 +2,19 @@ import React from "react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { HeroVideoStage } from "@/components/home/HeroVideoStage";
-import { InteractiveOrbStudio } from "@/components/home/InteractiveOrbStudio";
-import { CinemaBentoShowcase } from "@/components/home/CinemaBentoShowcase";
-import { DarkStageAndClosing } from "@/components/home/DarkStageAndClosing";
+import { SidewaysProductRail } from "@/components/home/SidewaysProductRail";
+import { CinemaHub } from "@/components/home/CinemaHub";
+import { EcosystemShowcase } from "@/components/home/EcosystemShowcase";
 
 export default function HomePage() {
   return (
-    <div className="min-h-screen flex flex-col bg-white">
+    <div className="min-h-screen flex flex-col bg-[#000000] text-white">
       <Navbar overlayHero />
       <main className="flex-1">
         <HeroVideoStage />
-        <InteractiveOrbStudio />
-        <CinemaBentoShowcase />
-        <DarkStageAndClosing />
+        <SidewaysProductRail />
+        <CinemaHub />
+        <EcosystemShowcase />
       </main>
       <Footer />
     </div>

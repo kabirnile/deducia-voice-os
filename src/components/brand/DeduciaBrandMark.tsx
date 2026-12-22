@@ -1,9 +1,7 @@
 import React from "react";
-import Image from "next/image";
 import { cn } from "@/lib/utils";
 
 interface DeduciaBrandMarkProps {
-  variant?: "color" | "white" | "black";
   showWordmark?: boolean;
   size?: number;
   className?: string;
@@ -12,26 +10,16 @@ interface DeduciaBrandMarkProps {
 }
 
 /**
- * Official Deducia brand mark + custom-kerned wordmark.
- * Enforces minimum clear space proportional to mark height.
+ * Official Deducia ultra-white (#FFFFFF) winged mark + sweeping cursive wordmark.
+ * Never renders blue tint anywhere — pure white luxury brand consistency.
  */
 export function DeduciaBrandMark({
-  variant = "color",
   showWordmark = true,
-  size = 26,
+  size = 28,
   className,
   wordmarkClassName,
   priority = false,
 }: DeduciaBrandMarkProps) {
-  const src =
-    variant === "white"
-      ? "/brand/deducia-mark-white.png"
-      : variant === "black"
-      ? "/brand/deducia-mark-black.png"
-      : "/brand/deducia-mark.png";
-
-  const textColor = variant === "white" ? "text-white" : "text-[#0c0a09]";
-
   return (
     <span
       className={cn(
@@ -40,20 +28,19 @@ export function DeduciaBrandMark({
         className
       )}
     >
-      <Image
-        src={src}
-        alt="Deducia mark"
+      <img
+        src="/brand/deducia-mark-white.png"
+        alt="Deducia"
         width={size}
         height={size}
-        priority={priority}
-        className="object-contain shrink-0 block"
+        loading={priority ? "eager" : "lazy"}
+        className="object-contain shrink-0 block brightness-110"
         style={{ width: size, height: size }}
       />
       {showWordmark && (
         <span
           className={cn(
-            "font-sans font-medium tracking-[-0.032em] leading-none text-[17.5px]",
-            textColor,
+            "font-script text-white leading-none tracking-[0.01em] text-[28px] py-0.5",
             wordmarkClassName
           )}
         >

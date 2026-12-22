@@ -13,30 +13,26 @@ export function PricingClient() {
   const [ttsCharsK, setTtsCharsK] = useState(250);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
-  const estAgentCost = agentMinutes * 0.09;
-  const estTtsCost = ttsCharsK * 0.08;
-  const estTotal = estAgentCost + estTtsCost;
+  const estTotal = agentMinutes * 0.09 + ttsCharsK * 0.08;
 
   return (
     <>
-      <GridSection theme="light">
-        <div className="max-w-[740px]">
-          <span className="eyebrow-mono">Pricing · Transparent Metering</span>
-          <h1 className="display-mega text-[#0c0a09] mt-4">
-            Start free. Scale on pure pay-as-you-go economics.
-          </h1>
-          <p className="body-lead text-[#4e4e4e] mt-5">
-            No surprise bundles or forced enterprise lock-ins. Meter only the
-            voice minutes and characters your applications actually use.
+      <GridSection theme="dark">
+        <div className="max-w-[780px]">
+          <span className="eyebrow-mono">Transparent Infrastructure Pricing</span>
+          <h1 className="display-mega mt-2">Start Free. Scale Cleanly.</h1>
+          <p className="body-lead mt-3">
+            Flexible plans spanning DED Studio, Deducia AI, Agent DED, SaaS
+            runtimes, and pay-as-you-go APIs.
           </p>
 
-          <div className="mt-8 inline-flex items-center gap-1 rounded-full bg-[#f5f3f1] p-1 border border-black/[0.05]">
+          <div className="mt-8 inline-flex items-center gap-1 rounded-full bg-white/[0.06] border border-white/15 p-1">
             <button
               type="button"
               onClick={() => setAnnual(false)}
               className={cn(
-                "px-4 h-9 rounded-full text-[13.5px] cursor-pointer transition-all",
-                !annual ? "bg-white text-[#0c0a09] font-medium shadow-xs" : "text-[#4e4e4e]"
+                "px-5 h-10 rounded-full text-[1.1rem] cursor-pointer transition-all",
+                !annual ? "bg-white text-black font-semibold" : "text-white/75"
               )}
             >
               Monthly
@@ -45,22 +41,18 @@ export function PricingClient() {
               type="button"
               onClick={() => setAnnual(true)}
               className={cn(
-                "px-4 h-9 rounded-full text-[13.5px] cursor-pointer transition-all inline-flex items-center gap-2",
-                annual ? "bg-white text-[#0c0a09] font-medium shadow-xs" : "text-[#4e4e4e]"
+                "px-5 h-10 rounded-full text-[1.1rem] cursor-pointer transition-all inline-flex items-center gap-2",
+                annual ? "bg-white text-black font-semibold" : "text-white/75"
               )}
             >
-              Annual
-              <span className="font-mono text-[10.5px] px-2 py-0.5 rounded-full bg-[#ecfdf5] text-[#047857]">
-                Save 20%
-              </span>
+              Annual · Save 20%
             </button>
           </div>
         </div>
       </GridSection>
 
-      {/* 4-Column Hairline Pricing Matrix */}
-      <GridSection theme="light" noPadding>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-[#e5e5e5]">
+      <GridSection theme="subtle" noPadding>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-white/[0.11]">
           {PRICING_TIERS.map((tier) => {
             const price = annual ? tier.priceAnnual : tier.priceMonthly;
             return (
@@ -68,45 +60,27 @@ export function PricingClient() {
                 key={tier.id}
                 className={cn(
                   "p-7 flex flex-col justify-between gap-8",
-                  tier.featured ? "bg-[#faf9f8]" : "bg-white"
+                  tier.featured ? "bg-white/[0.06]" : "bg-transparent"
                 )}
               >
                 <div>
-                  <span
-                    className={cn(
-                      "inline-block font-mono text-[10.5px] uppercase tracking-[0.08em] px-2.5 py-1 rounded-full mb-5",
-                      tier.featured
-                        ? "bg-[#0c0a09] text-white"
-                        : "bg-[#f5f3f1] text-[#292524]"
-                    )}
-                  >
+                  <span className="inline-block rounded-full bg-white/10 border border-white/20 px-3 py-1 text-[0.92rem] text-white/90 mb-4">
                     {tier.badge}
                   </span>
-                  <h2 className="text-[18px] font-medium text-[#0c0a09]">
-                    {tier.name}
-                  </h2>
-                  <p className="text-[13.5px] text-[#777169] mt-2 leading-relaxed">
-                    {tier.description}
-                  </p>
-
-                  <div className="mt-6 flex items-baseline gap-1">
-                    <span className="font-display text-[40px] font-light tracking-[-0.035em] text-[#0c0a09] leading-none">
+                  <h2 className="title-card text-white">{tier.name}</h2>
+                  <p className="body-base mt-2">{tier.description}</p>
+                  <div className="mt-6 flex items-baseline gap-1.5">
+                    <span className="font-script text-[3.4rem] text-white leading-none">
                       {price === null ? "Custom" : `$${price}`}
                     </span>
                     {price !== null && (
-                      <span className="font-mono text-[12px] text-[#777169]">
-                        / mo {tier.id === "payg" ? "+ usage" : ""}
-                      </span>
+                      <span className="text-[1.05rem] text-white/60">/ mo</span>
                     )}
                   </div>
-
-                  <ul className="mt-7 space-y-2.5 text-[13.5px] text-[#292524]">
+                  <ul className="mt-6 space-y-2.5 text-[1.1rem] text-white/82">
                     {tier.features.map((f) => (
-                      <li key={f} className="flex items-start gap-2">
-                        <Check
-                          className="w-4 h-4 text-[#0c0a09] shrink-0 mt-0.5"
-                          strokeWidth={1.7}
-                        />
+                      <li key={f} className="flex items-start gap-2.5">
+                        <Check className="w-4 h-4 text-white shrink-0 mt-1" />
                         <span>{f}</span>
                       </li>
                     ))}
@@ -115,6 +89,7 @@ export function PricingClient() {
 
                 <ButtonLink
                   href={tier.href}
+                  external={tier.href.startsWith("http")}
                   variant={tier.featured ? "primary-black" : "secondary-white"}
                   size="md"
                   className="w-full"
@@ -127,30 +102,21 @@ export function PricingClient() {
         </div>
       </GridSection>
 
-      {/* Interactive Pay-As-You-Go Estimator */}
-      <GridSection theme="subtle">
-        <div className="rounded-2xl surface-editorial-card p-7 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      <GridSection theme="light">
+        <div className="rounded-[28px] glass-surface p-7 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-7 space-y-6">
             <div>
               <span className="eyebrow-mono">Interactive Estimator</span>
-              <h2 className="display-sub text-[#0c0a09] mt-2">
-                Forecast your monthly Voice OS spend
-              </h2>
+              <h2 className="display-section mt-1">Forecast Monthly Spend.</h2>
             </div>
-
             <div className="space-y-5">
               <div>
-                <div className="flex justify-between text-[13.5px] mb-2">
-                  <span className="text-[#292524]">
-                    Autonomous Voice Agent Minutes
-                  </span>
-                  <span className="font-mono text-[#0c0a09] font-medium">
-                    {agentMinutes.toLocaleString()} min / mo
-                  </span>
+                <div className="flex justify-between text-[1.18rem] mb-2">
+                  <span>Agent &amp; Automation Minutes</span>
+                  <span className="text-white font-semibold">{agentMinutes.toLocaleString()} min</span>
                 </div>
                 <input
                   type="range"
-                  aria-label="Voice agent minutes per month"
                   className="deducia-slider w-full"
                   min={0}
                   max={25000}
@@ -159,19 +125,13 @@ export function PricingClient() {
                   onChange={(e) => setAgentMinutes(Number(e.target.value))}
                 />
               </div>
-
               <div>
-                <div className="flex justify-between text-[13.5px] mb-2">
-                  <span className="text-[#292524]">
-                    Standalone Speech Synthesis (thousands of chars)
-                  </span>
-                  <span className="font-mono text-[#0c0a09] font-medium">
-                    {ttsCharsK.toLocaleString()}k chars / mo
-                  </span>
+                <div className="flex justify-between text-[1.18rem] mb-2">
+                  <span>Synthesis / API Units (thousands)</span>
+                  <span className="text-white font-semibold">{ttsCharsK.toLocaleString()}k</span>
                 </div>
                 <input
                   type="range"
-                  aria-label="TTS characters in thousands per month"
                   className="deducia-slider w-full"
                   min={0}
                   max={5000}
@@ -183,30 +143,15 @@ export function PricingClient() {
             </div>
           </div>
 
-          <div className="lg:col-span-5 rounded-2xl bg-[#0c0a09] text-white p-7 space-y-5 border border-white/[0.14]">
-            <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-white/55">
-              Estimated Pay-As-You-Go Total
-            </span>
-            <p className="font-display text-[48px] font-light tracking-[-0.04em] leading-none">
+          <div className="lg:col-span-5 rounded-2xl bg-white/[0.06] border border-white/20 p-7 space-y-4">
+            <span className="eyebrow-mono">Estimated Total</span>
+            <p className="font-script text-[4.2rem] text-white leading-none py-1">
               {formatCurrency(estTotal)}
-              <span className="font-mono text-[14px] text-white/55 ml-2">
-                / mo
-              </span>
             </p>
-            <div className="divide-y divide-white/[0.12] text-[13px] pt-2">
-              <div className="flex justify-between py-2">
-                <span className="text-white/70">Voice Agents ($0.09/min)</span>
-                <span className="font-mono">{formatCurrency(estAgentCost)}</span>
-              </div>
-              <div className="flex justify-between py-2">
-                <span className="text-white/70">TTS Stream ($0.08/1k chars)</span>
-                <span className="font-mono">{formatCurrency(estTtsCost)}</span>
-              </div>
-            </div>
             <ButtonLink
               href="https://app.deducia.com"
               external
-              variant="dark-white"
+              variant="primary-black"
               size="md"
               className="w-full"
             >
@@ -216,40 +161,25 @@ export function PricingClient() {
         </div>
       </GridSection>
 
-      {/* Accordion FAQ */}
-      <GridSection theme="light">
+      <GridSection theme="subtle">
         <div className="max-w-[780px] mx-auto">
-          <span className="eyebrow-mono">Questions &amp; Answers</span>
-          <h2 className="display-sub text-[#0c0a09] mt-2 mb-8">
-            Frequently asked pricing questions
-          </h2>
-          <div className="divide-y divide-[#e5e5e5] border-y border-[#e5e5e5]">
-            {PRICING_FAQS.map((faq, idx) => {
-              const open = openFaq === idx;
-              return (
-                <div key={faq.q}>
-                  <button
-                    type="button"
-                    onClick={() => setOpenFaq(open ? null : idx)}
-                    className="w-full py-5 flex items-center justify-between gap-4 text-left text-[15.5px] font-medium text-[#0c0a09] cursor-pointer"
-                  >
-                    <span>{faq.q}</span>
-                    <ChevronDown
-                      className={cn(
-                        "w-4 h-4 text-[#777169] shrink-0 transition-transform",
-                        open && "rotate-180"
-                      )}
-                      strokeWidth={1.6}
-                    />
-                  </button>
-                  {open && (
-                    <p className="pb-5 text-[14.5px] text-[#4e4e4e] leading-[1.65]">
-                      {faq.a}
-                    </p>
-                  )}
-                </div>
-              );
-            })}
+          <h2 className="display-section mb-8">Questions.</h2>
+          <div className="divide-y divide-white/[0.12] border-y border-white/[0.12]">
+            {PRICING_FAQS.map((faq, idx) => (
+              <div key={faq.q}>
+                <button
+                  type="button"
+                  onClick={() => setOpenFaq(openFaq === idx ? null : idx)}
+                  className="w-full py-5 flex items-center justify-between gap-4 text-left text-[1.32rem] text-white cursor-pointer"
+                >
+                  <span>{faq.q}</span>
+                  <ChevronDown className={cn("w-4 h-4 shrink-0 transition-transform", openFaq === idx && "rotate-180")} />
+                </button>
+                {openFaq === idx && (
+                  <p className="pb-5 body-base">{faq.a}</p>
+                )}
+              </div>
+            ))}
           </div>
         </div>
       </GridSection>

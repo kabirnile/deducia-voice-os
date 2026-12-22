@@ -11,27 +11,21 @@ export interface MediaVideoItem {
   poster: string;
   title: string;
   subtitle: string;
-  aspectRatio: "21:9" | "16:9" | "4:5" | "9:16" | "1:1";
+  aspectRatio: "16:9" | "9:16";
   category:
-    | "hero-reel"
-    | "cinema-editorial"
-    | "portrait-reel"
-    | "voice-os"
-    | "agents"
-    | "developers"
-    | "research"
-    | "lookbook"
-    | "architecture";
+    | "children-education"
+    | "software-saas"
+    | "ai-robotics"
+    | "cinema-drone"
+    | "product-design"
+    | "architecture"
+    | "nature-motion"
+    | "creative-studio"
+    | "space-abstract"
+    | "business-teams";
   tag: string;
+  source?: string;
 }
-
-const ASPECT_CLASSES: Record<MediaVideoItem["aspectRatio"], string> = {
-  "21:9": "aspect-[21/9]",
-  "16:9": "aspect-video",
-  "4:5": "aspect-[4/5]",
-  "9:16": "aspect-[9/16]",
-  "1:1": "aspect-square",
-};
 
 interface CinematicVideoTileProps {
   item: MediaVideoItem;
@@ -43,12 +37,6 @@ interface CinematicVideoTileProps {
   onAskAI?: (prompt: string) => void;
 }
 
-/**
- * High-performance frameless IntersectionObserver video tile.
- * - Attaches video src & plays ONLY when intersecting viewport
- * - Falls back seamlessly to animated Ken Burns poster on stall/error
- * - Includes scroll-reactive glassmorphism dock caption
- */
 export function CinematicVideoTile({
   item,
   className,
@@ -68,24 +56,15 @@ export function CinematicVideoTile({
     target: containerRef,
     offset: ["start end", "end start"],
   });
-  const dockY = useTransform(scrollYProgress, [0, 1], [14, -8]);
+  const dockY = useTransform(scrollYProgress, [0, 1], [12, -8]);
 
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
-
     const observer = new IntersectionObserver(
-      (entries) => {
-        const entry = entries[0];
-        if (entry?.isIntersecting) {
-          setInView(true);
-        } else {
-          setInView(false);
-        }
-      },
-      { rootMargin: "220px 0px", threshold: 0.01 }
+      (entries) => setInView(Boolean(entries[0]?.isIntersecting)),
+      { rootMargin: "200px 0px", threshold: 0.01 }
     );
-
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
@@ -95,11 +74,7 @@ export function CinematicVideoTile({
     if (!vid || errored) return;
     if (inView) {
       const p = vid.play();
-      if (p && typeof p.catch === "function") {
-        p.catch(() => {
-          // Poster fallback remains visible gracefully
-        });
-      }
+      if (p && typeof p.catch === "function") p.catch(() => {});
     } else {
       vid.pause();
     }
@@ -108,26 +83,24 @@ export function CinematicVideoTile({
   return (
     <div
       ref={containerRef}
+      onClick={() => onExpand?.(item)}
       className={cn(
-        "group relative overflow-hidden rounded-[22px] bg-[#111012] border border-white/15 shadow-[0_12px_40px_-16px_rgba(0,0,0,0.28)] cursor-pointer select-none",
-        aspectOverride || ASPECT_CLASSES[item.aspectRatio],
+        "group relative overflow-hidden rounded-[22px] bg-[#08080b] border border-white/[0.14] shadow-[0_18px_50px_-16px_rgba(0,0,0,0.8)] cursor-pointer select-none",
+        aspectOverride || (item.aspectRatio === "9:16" ? "aspect-[9/16]" : "aspect-video"),
         className
       )}
-      onClick={() => onExpand?.(item)}
     >
-      {/* Guaranteed High-Res Poster Backdrop (never a black box) */}
       <img
         src={item.poster}
         alt={item.title}
         loading={priority ? "eager" : "lazy"}
         decoding="async"
         className={cn(
-          "absolute inset-0 w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.05]",
+          "absolute inset-0 w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.04]",
           errored && "animate-ken-burns"
         )}
       />
 
-      {/* Lazy Viewport-Aware Auto-Playing Video */}
       {!errored && (
         <video
           ref={videoRef}
@@ -141,37 +114,35 @@ export function CinematicVideoTile({
           onCanPlay={() => setReady(true)}
           onError={() => setErrored(true)}
           className={cn(
-            "absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-500 ease-out group-hover:scale-[1.03]",
+            "absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-500 ease-out",
             ready && inView ? "opacity-100" : "opacity-0"
           )}
         />
       )}
 
-      {/* Subtle top-left glass metadata chip */}
+      {/* Top Glass Pill */}
       <div className="pointer-events-none absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2 z-10">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-black/35 backdrop-blur-md border border-white/22 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.09em] text-white/92">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#38bdf8]" />
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-black/50 backdrop-blur-xl border border-white/22 px-3 py-0.5 text-[0.95rem] text-white/95">
           {item.tag}
         </span>
-
         {onExpand && (
-          <span className="w-8 h-8 rounded-full bg-black/35 backdrop-blur-md border border-white/25 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+          <span className="w-8 h-8 rounded-full bg-black/50 backdrop-blur-xl border border-white/25 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
             <Maximize2 className="w-3.5 h-3.5" strokeWidth={1.6} />
           </span>
         )}
       </div>
 
-      {/* Scroll-Reactive Frosted Glass Bottom Dock */}
+      {/* Scroll-Reactive Frosted Glass Caption Dock */}
       {!minimal && (
         <motion.div
           style={{ y: dockY }}
-          className="absolute inset-x-0 bottom-0 z-10 p-4 sm:p-5 glass-video-dock flex items-end justify-between gap-3"
+          className="absolute inset-x-0 bottom-0 z-10 p-4 sm:p-5 glass-dock flex items-end justify-between gap-3"
         >
           <div className="min-w-0">
-            <h3 className="font-display text-[19px] sm:text-[22px] font-light tracking-[-0.02em] text-white leading-tight truncate">
+            <h3 className="font-script text-[1.65rem] sm:text-[2rem] text-white leading-[1.08] py-0.5 truncate">
               {item.title}
             </h3>
-            <p className="text-[12.5px] text-white/75 mt-0.5 line-clamp-1">
+            <p className="text-[1.02rem] text-white/75 line-clamp-1">
               {item.subtitle}
             </p>
           </div>
@@ -180,12 +151,12 @@ export function CinematicVideoTile({
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
-                onAskAI(`Explain how to build a cinematic ${item.title} experience with Deducia Voice OS.`);
+                onAskAI(`Tell me how Deducia Infrastructure powers projects like "${item.title}".`);
               }}
               aria-label={`Ask AI about ${item.title}`}
-              className="w-8 h-8 rounded-full bg-white/18 hover:bg-white/30 border border-white/30 text-white flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+              className="w-9 h-9 rounded-full bg-white/15 hover:bg-white/28 border border-white/28 text-white flex items-center justify-center shrink-0 cursor-pointer"
             >
-              <Sparkles className="w-3.5 h-3.5" strokeWidth={1.7} />
+              <Sparkles className="w-3.5 h-3.5" strokeWidth={1.6} />
             </button>
           )}
         </motion.div>

@@ -40,14 +40,14 @@ export function VideoLightboxModal({
       <div
         aria-hidden="true"
         onClick={onClose}
-        className="absolute inset-0 bg-black/82 backdrop-blur-xl"
+        className="absolute inset-0 bg-black/88 backdrop-blur-2xl"
       />
-      <div className="relative z-10 w-full max-w-[1040px] rounded-[26px] overflow-hidden border border-white/25 bg-[#09090b] shadow-[0_32px_120px_rgba(0,0,0,0.75)]">
+      <div className="relative z-10 w-full max-w-[1040px] rounded-[28px] overflow-hidden border border-white/24 bg-[#050507] shadow-[0_36px_130px_rgba(0,0,0,0.92)]">
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close video lightbox"
-          className="absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-black/55 hover:bg-black/75 border border-white/30 text-white flex items-center justify-center cursor-pointer"
+          aria-label="Close lightbox"
+          className="absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-black/65 hover:bg-black border border-white/30 text-white flex items-center justify-center cursor-pointer"
         >
           <X className="w-4.5 h-4.5" strokeWidth={1.8} />
         </button>
@@ -64,37 +64,33 @@ export function VideoLightboxModal({
           />
         </div>
 
-        <div className="p-5 sm:p-6 border-t border-white/15 bg-black/55 backdrop-blur-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="p-5 sm:p-6 border-t border-white/15 bg-black/65 backdrop-blur-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <span className="font-mono text-[10.5px] uppercase tracking-[0.09em] text-[#bae6fd]">
-              {item.tag}
-            </span>
-            <h3 className="font-display text-[24px] font-light text-white tracking-[-0.02em] mt-0.5">
+            <span className="text-[0.95rem] text-white/60">{item.tag}</span>
+            <h3 className="font-script text-[2.2rem] text-white leading-tight py-0.5">
               {item.title}
             </h3>
-            <p className="text-[13.5px] text-white/75 mt-0.5">{item.subtitle}</p>
+            <p className="text-[1.08rem] text-white/75">{item.subtitle}</p>
           </div>
           <div className="flex flex-wrap items-center gap-2.5 shrink-0">
             <button
               type="button"
               onClick={() => {
                 onClose();
-                openAIChat(
-                  `How would I direct and voice a scene like "${item.title}" using Deducia Voice OS and Agents?`
-                );
+                openAIChat(`How can I build software or media experiences like "${item.title}" using Deducia Infrastructure?`);
               }}
-              className="inline-flex items-center gap-2 h-10 px-4 rounded-full bg-white/18 hover:bg-white/28 border border-white/30 text-white text-[13px] cursor-pointer"
+              className="glass-pill inline-flex items-center gap-2 h-10 px-4 rounded-full text-[1.08rem] cursor-pointer"
             >
-              <Sparkles className="w-3.5 h-3.5 text-[#bae6fd]" />
-              Ask AI Mode
+              <Sparkles className="w-3.5 h-3.5" />
+              Ask Deducia AI
             </button>
             <a
               href="https://app.deducia.com"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 h-10 px-5 rounded-full bg-white text-[#0c0a09] text-[13px] font-medium hover:bg-[#f0f0f0]"
+              className="inline-flex items-center gap-2 h-10 px-5 rounded-full bg-white text-black text-[1.08rem] font-semibold hover:bg-white/90"
             >
-              Open Studio
+              Launch App
               <ExternalLink className="w-3.5 h-3.5" />
             </a>
           </div>

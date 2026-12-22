@@ -9,6 +9,10 @@ import {
   Check,
   Sparkles,
   ExternalLink,
+  Mic,
+  MicOff,
+  Volume2,
+  Square,
 } from "lucide-react";
 import { DeduciaBrandMark } from "@/components/brand/DeduciaBrandMark";
 import type { AIModeOption } from "@/components/ai/DeduciaAIContext";
@@ -18,21 +22,27 @@ interface ChatMessage {
   id: string;
   role: "user" | "model";
   text: string;
-  model?: string;
+  revealedLen?: number;
 }
 
-const FOLLOW_UP_SUGGESTIONS = [
-  "How does Deducia achieve sub-75ms latency?",
-  "Compare WebRTC vs SIP for AI voice agents",
-  "Give me a TypeScript example to stream audio",
-  "What is launching soon at app.deducia.com?",
+const AI_MODES: AIModeOption[] = [
+  "General AI",
+  "Infrastructure Architect",
+  "Code & SaaS",
+  "Deep Answers",
 ];
 
 const QUICK_STARTERS = [
-  "Explain Deducia Voice OS in 3 bullets",
-  "Design an autonomous support calling agent",
-  "Write a clean Python async WebSocket script",
-  "Plan a lean AI voice startup launch strategy",
+  "What does Deducia Infrastructure build?",
+  "Compare DED Studio, Deducia AI & Agent DED",
+  "Design a scalable multi-tenant SaaS backend",
+  "Write a clean Next.js API route in TypeScript",
+];
+
+const FOLLOW_UPS = [
+  "Show me a production folder architecture",
+  "Explain how autonomous agents call tools safely",
+  "What is launching at app.deducia.com?",
 ];
 
 function renderInlineMarkdown(text: string): React.ReactNode[] {
@@ -40,7 +50,7 @@ function renderInlineMarkdown(text: string): React.ReactNode[] {
   return parts.map((part, i) => {
     if (part.startsWith("**") && part.endsWith("**")) {
       return (
-        <strong key={i} className="font-semibold text-white">
+        <strong key={i} className="font-bold text-white">
           {part.slice(2, -2)}
         </strong>
       );
@@ -49,7 +59,7 @@ function renderInlineMarkdown(text: string): React.ReactNode[] {
       return (
         <code
           key={i}
-          className="font-mono text-[12px] bg-white/15 border border-white/20 px-1.5 py-0.5 rounded text-[#bae6fd]"
+          className="code-strict text-[12px] bg-white/12 border border-white/20 px-1.5 py-0.5 rounded text-white"
         >
           {part.slice(1, -1)}
         </code>
@@ -63,7 +73,7 @@ function renderInlineMarkdown(text: string): React.ReactNode[] {
           href={linkMatch[2]}
           target="_blank"
           rel="noopener noreferrer"
-          className="underline underline-offset-2 text-[#bae6fd] hover:text-white"
+          className="underline underline-offset-4 text-white hover:text-white/80"
         >
           {linkMatch[1]}
         </a>
@@ -78,7 +88,7 @@ function AIMarkdownBlock({ content }: { content: string }) {
   const blocks = content.split(/(```[\s\S]*?```)/g);
 
   return (
-    <div className="space-y-2.5 text-[14.5px] leading-[1.68] text-white/92">
+    <div className="space-y-3 text-[1.2rem] sm:text-[1.28rem] leading-[1.52] text-white/92">
       {blocks.map((block, bIdx) => {
         if (block.startsWith("```") && block.endsWith("```")) {
           const inner = block.slice(3, -3);
@@ -88,10 +98,10 @@ function AIMarkdownBlock({ content }: { content: string }) {
           return (
             <div
               key={bIdx}
-              className="rounded-xl overflow-hidden bg-black/60 border border-white/20 my-2"
+              className="rounded-2xl overflow-hidden bg-black/75 border border-white/20 my-2"
             >
-              <div className="flex items-center justify-between px-3 py-1.5 border-b border-white/12 bg-white/5">
-                <span className="font-mono text-[10.5px] uppercase tracking-[0.08em] text-white/60">
+              <div className="flex items-center justify-between px-3.5 py-2 border-b border-white/12 bg-white/5">
+                <span className="code-strict text-[10.5px] uppercase tracking-[0.08em] text-white/60">
                   {lang || "code"}
                 </span>
                 <button
@@ -101,7 +111,7 @@ function AIMarkdownBlock({ content }: { content: string }) {
                     setCopiedIdx(bIdx);
                     setTimeout(() => setCopiedIdx(null), 1500);
                   }}
-                  className="inline-flex items-center gap-1 font-mono text-[10.5px] text-white/75 hover:text-white cursor-pointer"
+                  className="code-strict inline-flex items-center gap-1 text-[10.5px] text-white/75 hover:text-white cursor-pointer"
                 >
                   {copiedIdx === bIdx ? (
                     <>
@@ -114,8 +124,8 @@ function AIMarkdownBlock({ content }: { content: string }) {
                   )}
                 </button>
               </div>
-              <pre className="p-3 overflow-x-auto font-mono text-[12px] leading-relaxed text-[#e7e5e4]">
-                <code>{code}</code>
+              <pre className="code-strict p-3.5 overflow-x-auto text-[12px] leading-relaxed text-white/90">
+                <code className="code-strict">{code}</code>
               </pre>
             </div>
           );
@@ -124,23 +134,21 @@ function AIMarkdownBlock({ content }: { content: string }) {
         const lines = block.split("\n").filter((l) => l.trim() !== "");
         return lines.map((line, lIdx) => {
           const trimmed = line.trim();
-          if (trimmed.startsWith("### ") || trimmed.startsWith("## ") || trimmed.startsWith("# ")) {
-            const headingText = trimmed.replace(/^#+\s+/, "");
+          if (/^#+\s+/.test(trimmed)) {
             return (
               <h4
                 key={`${bIdx}-${lIdx}`}
-                className="font-display text-[17px] font-medium text-white pt-1"
+                className="font-script text-[1.9rem] text-white pt-1 leading-tight"
               >
-                {renderInlineMarkdown(headingText)}
+                {renderInlineMarkdown(trimmed.replace(/^#+\s+/, ""))}
               </h4>
             );
           }
-          if (trimmed.startsWith("- ") || trimmed.startsWith("* ") || /^\d+\.\s/.test(trimmed)) {
-            const itemText = trimmed.replace(/^(-|\*|\d+\.)\s+/, "");
+          if (/^(-|\*|\d+\.)\s+/.test(trimmed)) {
             return (
-              <div key={`${bIdx}-${lIdx}`} className="flex items-start gap-2.5 pl-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#bae6fd] mt-2 shrink-0" />
-                <p className="flex-1">{renderInlineMarkdown(itemText)}</p>
+              <div key={`${bIdx}-${lIdx}`} className="flex items-start gap-3 pl-1">
+                <span className="w-1.5 h-1.5 rounded-full bg-white/70 mt-3 shrink-0" />
+                <p className="flex-1">{renderInlineMarkdown(trimmed.replace(/^(-|\*|\d+\.)\s+/, ""))}</p>
               </div>
             );
           }
@@ -149,6 +157,16 @@ function AIMarkdownBlock({ content }: { content: string }) {
       })}
     </div>
   );
+}
+
+interface SpeechRecLike {
+  lang: string;
+  interimResults: boolean;
+  onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+  onend: (() => void) | null;
+  onerror: (() => void) | null;
+  start: () => void;
+  stop: () => void;
 }
 
 export function DeduciaAIChatModal({
@@ -169,9 +187,12 @@ export function DeduciaAIChatModal({
   const [loading, setLoading] = useState(false);
   const [mode, setMode] = useState<AIModeOption>(initialMode);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [speakingId, setSpeakingId] = useState<string | null>(null);
+  const [listening, setListening] = useState(false);
+
   const lastNonceRef = useRef(0);
+  const recRef = useRef<SpeechRecLike | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
-  const inputRef = useRef<HTMLTextAreaElement | null>(null);
 
   const sendPrompt = useCallback(
     async (text: string, currentHistory: ChatMessage[], activeMode: AIModeOption) => {
@@ -197,23 +218,36 @@ export function DeduciaAIChatModal({
           }),
         });
         const data = await res.json();
-        const aiMsg: ChatMessage = {
-          id: `a-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-          role: "model",
-          text:
-            typeof data?.reply === "string" && data.reply.trim()
-              ? data.reply
-              : "I could not generate a reply just now — please try asking again.",
-          model: data?.model,
+        const fullText =
+          typeof data?.reply === "string" && data.reply.trim()
+            ? data.reply
+            : "I could not generate a reply right now — please try asking again.";
+        const aiId = `a-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+        setMessages((prev) => [
+          ...prev,
+          { id: aiId, role: "model", text: fullText, revealedLen: 0 },
+        ]);
+
+        // Smooth typewriter reveal
+        let cursor = 0;
+        const step = Math.max(8, Math.ceil(fullText.length / 26));
+        const tick = () => {
+          cursor = Math.min(fullText.length, cursor + step);
+          setMessages((prev) =>
+            prev.map((m) => (m.id === aiId ? { ...m, revealedLen: cursor } : m))
+          );
+          if (cursor < fullText.length) {
+            window.setTimeout(tick, 22);
+          }
         };
-        setMessages((prev) => [...prev, aiMsg]);
+        window.setTimeout(tick, 20);
       } catch {
         setMessages((prev) => [
           ...prev,
           {
             id: `e-${Date.now()}`,
             role: "model",
-            text: "Connection interrupted while contacting Deducia AI. Please retry your question.",
+            text: "Connection interrupted while contacting Deducia AI. Please retry.",
           },
         ]);
       } finally {
@@ -223,7 +257,6 @@ export function DeduciaAIChatModal({
     []
   );
 
-  // Sync queued prompt submitted from hero prompt bar / quick chips
   useEffect(() => {
     if (!isOpen || !queuedPrompt || promptNonce <= lastNonceRef.current) return;
     lastNonceRef.current = promptNonce;
@@ -234,31 +267,75 @@ export function DeduciaAIChatModal({
     return () => window.clearTimeout(id);
   }, [isOpen, queuedPrompt, promptNonce, initialMode, sendPrompt]);
 
-  // Body scroll lock & Escape close
   useEffect(() => {
     if (!isOpen) return;
-    const prevOverflow = document.body.style.overflow;
+    const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
     window.addEventListener("keydown", onKey);
     return () => {
-      document.body.style.overflow = prevOverflow;
+      document.body.style.overflow = prev;
       window.removeEventListener("keydown", onKey);
+      if (typeof window !== "undefined" && "speechSynthesis" in window) {
+        try { window.speechSynthesis.cancel(); } catch {}
+      }
+      recRef.current?.stop();
     };
   }, [isOpen, onClose]);
 
   useEffect(() => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollTo({
-        top: scrollRef.current.scrollHeight,
-        behavior: "smooth",
-      });
-    }
+    scrollRef.current?.scrollTo({
+      top: scrollRef.current.scrollHeight,
+      behavior: "smooth",
+    });
   }, [messages, loading]);
 
   if (!isOpen) return null;
+
+  const toggleVoiceInput = () => {
+    if (typeof window === "undefined") return;
+    if (listening && recRef.current) {
+      recRef.current.stop();
+      setListening(false);
+      return;
+    }
+    const w = window as unknown as {
+      SpeechRecognition?: new () => SpeechRecLike;
+      webkitSpeechRecognition?: new () => SpeechRecLike;
+    };
+    const SR = w.SpeechRecognition || w.webkitSpeechRecognition;
+    if (!SR) return;
+    const rec = new SR();
+    rec.lang = "en-US";
+    rec.interimResults = false;
+    rec.onresult = (event) => {
+      const spoken = event.results?.[0]?.[0]?.transcript || "";
+      if (spoken) setInput((prev) => (prev ? `${prev} ${spoken}` : spoken));
+    };
+    rec.onend = () => setListening(false);
+    rec.onerror = () => setListening(false);
+    recRef.current = rec;
+    setListening(true);
+    rec.start();
+  };
+
+  const toggleSpeak = (id: string, text: string) => {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    if (speakingId === id) {
+      window.speechSynthesis.cancel();
+      setSpeakingId(null);
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const cleaned = text.replace(/```[\s\S]*?```/g, "code block").replace(/[*_`#]/g, "");
+    const utt = new SpeechSynthesisUtterance(cleaned);
+    utt.onend = () => setSpeakingId(null);
+    utt.onerror = () => setSpeakingId(null);
+    setSpeakingId(id);
+    window.speechSynthesis.speak(utt);
+  };
 
   const handleSubmit = (e?: React.FormEvent) => {
     e?.preventDefault();
@@ -270,51 +347,55 @@ export function DeduciaAIChatModal({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Deducia AI Mode temporary chat"
-      className="fixed inset-0 z-[100] flex items-end md:items-center justify-center md:p-6 lg:p-8"
+      aria-label="Deducia AI temporary chat"
+      className="fixed inset-0 z-[100] flex items-end md:items-center justify-center md:p-6"
     >
-      {/* Dimmed Backdrop */}
       <div
         aria-hidden="true"
         onClick={onClose}
-        className="absolute inset-0 bg-black/68 backdrop-blur-md transition-opacity"
+        className="absolute inset-0 bg-black/80 backdrop-blur-xl"
       />
 
-      {/* Modal Container: Full 100dvh on mobile, Centered Cinema Glass Modal on Desktop */}
-      <div className="relative z-10 w-full h-[100dvh] md:h-[min(86vh,780px)] md:max-w-[920px] md:rounded-[28px] overflow-hidden flex flex-col border-0 md:border md:border-white/30 shadow-[0_32px_120px_rgba(0,0,0,0.68)] bg-[#0b0a09]">
-        {/* Attached Girl Portrait Atmospheric Full-Bleed Background */}
-        <img
-          src="/images/ai-modal-bg.jpg"
-          alt=""
-          aria-hidden="true"
-          className="pointer-events-none select-none absolute inset-0 w-full h-full object-cover object-[50%_22%] scale-[1.02]"
-        />
+      {/* Pure Dark Liquid-Glass Container (Zero Portrait / Zero Human Faces) */}
+      <div className="relative z-10 w-full h-[100dvh] md:h-[min(88vh,800px)] md:max-w-[960px] md:rounded-[32px] overflow-hidden flex flex-col border-0 md:border md:border-white/22 shadow-[0_40px_140px_rgba(0,0,0,0.92)] bg-[#030305]">
+        {/* Animated Abstract Obsidian Liquid-Glass Nebula Backdrop */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div
+            className="animate-liquid-a absolute -top-32 -left-24 w-[540px] h-[540px] rounded-full blur-[110px] opacity-35"
+            style={{
+              background:
+                "radial-gradient(circle, rgba(255,255,255,0.22) 0%, rgba(120,140,180,0.12) 45%, transparent 72%)",
+            }}
+          />
+          <div
+            className="animate-liquid-b absolute -bottom-32 -right-20 w-[560px] h-[560px] rounded-full blur-[120px] opacity-30"
+            style={{
+              background:
+                "radial-gradient(circle, rgba(200,210,235,0.18) 0%, rgba(80,90,115,0.12) 48%, transparent 74%)",
+            }}
+          />
+          {/* Subtle architectural white grid overlay */}
+          <div
+            className="absolute inset-0 opacity-[0.06]"
+            style={{
+              backgroundImage:
+                "linear-gradient(to right, rgba(255,255,255,0.6) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.6) 1px, transparent 1px)",
+              backgroundSize: "64px 64px",
+            }}
+          />
+        </div>
 
-        {/* Calibrated Translucent Veil so portrait shines vividly while chat stays razor readable */}
+        {/* Frosted Header */}
         <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/55 via-black/32 to-black/82"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 backdrop-blur-[2px]"
-        />
-
-        {/* Header */}
-        <div
-          className="relative z-10 px-4 sm:px-6 pb-3 border-b border-white/18 bg-black/28 backdrop-blur-xl"
-          style={{ paddingTop: "max(0.85rem, env(safe-area-inset-top))" }}
+          className="relative z-10 px-5 sm:px-7 pb-3.5 border-b border-white/14 bg-black/45 backdrop-blur-3xl"
+          style={{ paddingTop: "max(0.9rem, env(safe-area-inset-top))" }}
         >
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
-              <DeduciaBrandMark variant="white" size={24} />
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/18 border border-white/30 px-2.5 py-1 text-[11px] font-mono uppercase tracking-[0.08em] text-white backdrop-blur-md">
-                <Sparkles className="w-3 h-3 text-[#bae6fd]" strokeWidth={1.8} />
-                AI Mode
-              </span>
-              <span className="hidden sm:inline font-mono text-[11px] text-white/65 truncate">
-                {mode}
-              </span>
+              <DeduciaBrandMark size={26} showWordmark={false} />
+              <h2 className="font-script text-[2rem] sm:text-[2.3rem] leading-none text-white py-0.5 truncate">
+                Deducia AI
+              </h2>
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
@@ -323,66 +404,76 @@ export function DeduciaAIChatModal({
                 onClick={() => {
                   setMessages([]);
                   setInput("");
-                  inputRef.current?.focus();
                 }}
-                title="New temporary chat"
-                aria-label="New temporary chat"
-                className="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 text-white flex items-center justify-center transition-colors cursor-pointer"
+                aria-label="New conversation"
+                className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white flex items-center justify-center cursor-pointer"
               >
                 <RotateCcw className="w-4 h-4" strokeWidth={1.6} />
               </button>
               <button
                 type="button"
                 onClick={onClose}
-                aria-label="Close AI Mode popup"
-                className="w-9 h-9 rounded-full bg-white/18 hover:bg-white/30 border border-white/30 text-white flex items-center justify-center transition-colors cursor-pointer"
+                aria-label="Close Deducia AI"
+                className="w-9 h-9 rounded-full bg-white/14 hover:bg-white/26 border border-white/25 text-white flex items-center justify-center cursor-pointer"
               >
                 <X className="w-4 h-4" strokeWidth={1.8} />
               </button>
             </div>
           </div>
 
-          {/* Slim Translucent Rollout Status Pill */}
-          <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-full bg-white/12 border border-white/22 px-3.5 py-1.5 text-[11.5px] text-white/90 backdrop-blur-md">
-            <span className="flex items-center gap-2 min-w-0">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#38bdf8] animate-pulse-soft shrink-0" />
-              <span className="truncate sm:whitespace-normal">
-                Backend in progress: <strong>app.deducia.com</strong> cloud workspace is rolling out soon — enjoy instant temporary AI chat &amp; follow-ups here.
-              </span>
-            </span>
+          {/* Mode Pills + Rollout Notice */}
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2.5">
+            <div className="flex flex-wrap gap-1.5">
+              {AI_MODES.map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() => setMode(m)}
+                  className={cn(
+                    "px-3 py-1 rounded-full text-[1.02rem] transition-all cursor-pointer",
+                    mode === m
+                      ? "bg-white text-black font-semibold"
+                      : "bg-white/8 text-white/75 border border-white/15 hover:bg-white/16 hover:text-white"
+                  )}
+                >
+                  {m}
+                </button>
+              ))}
+            </div>
             <a
               href="https://app.deducia.com"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 font-mono text-[11px] text-[#bae6fd] hover:text-white shrink-0"
+              className="inline-flex items-center gap-1.5 rounded-full bg-white/8 border border-white/18 px-3 py-1 text-[0.98rem] text-white/85 hover:text-white"
             >
-              app.deducia.com
-              <ExternalLink className="w-3 h-3" strokeWidth={1.6} />
+              <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse-soft" />
+              app.deducia.com rolling out
+              <ExternalLink className="w-3 h-3" />
             </a>
           </div>
         </div>
 
-        {/* Scrollable Conversation Area */}
+        {/* Messages Thread */}
         <div
           ref={scrollRef}
-          className="relative z-10 flex-1 overflow-y-auto px-4 sm:px-6 py-5 space-y-5"
+          className="relative z-10 flex-1 overflow-y-auto px-5 sm:px-7 py-6 space-y-6"
         >
           {messages.length === 0 && !loading && (
-            <div className="h-full min-h-[260px] flex flex-col justify-end pb-4 max-w-[680px]">
-              <h2 className="font-display text-[32px] sm:text-[42px] font-light tracking-[-0.035em] leading-[1.06] text-white drop-shadow-sm">
-                Ask Deducia anything.
-              </h2>
-              <p className="text-[14.5px] text-white/80 mt-2 max-w-[520px]">
-                Instant temporary answers across voice infrastructure, code,
-                science, ideas, and everyday questions — powered live by Gemini.
+            <div className="h-full min-h-[260px] flex flex-col justify-end pb-4 max-w-[720px]">
+              <p className="font-script text-[2.8rem] sm:text-[4rem] text-white leading-[1.02] py-1">
+                Ask anything.
               </p>
-              <div className="mt-5 flex flex-wrap gap-2">
+              <p className="body-lead mt-2">
+                Instant intelligence across software, SaaS, AI agents, code, and
+                everyday ideas — speak or type below.
+              </p>
+              <div className="mt-6 flex flex-wrap gap-2">
                 {QUICK_STARTERS.map((q) => (
                   <button
                     key={q}
                     type="button"
                     onClick={() => void sendPrompt(q, messages, mode)}
-                    className="px-3.5 py-2 rounded-full bg-white/15 hover:bg-white/25 border border-white/28 text-[13px] text-white backdrop-blur-xl transition-all cursor-pointer text-left"
+                    className="glass-pill px-4 py-2 rounded-full text-[1.08rem] cursor-pointer text-left"
                   >
                     {q}
                   </button>
@@ -391,94 +482,109 @@ export function DeduciaAIChatModal({
             </div>
           )}
 
-          {messages.map((msg, idx) => (
-            <div
-              key={msg.id}
-              className={cn(
-                "flex flex-col",
-                msg.role === "user" ? "items-end" : "items-start"
-              )}
-            >
-              {msg.role === "user" ? (
-                <div className="max-w-[85%] sm:max-w-[72%] bg-white/86 text-[#0c0a09] backdrop-blur-md border border-white/75 rounded-2xl rounded-tr-sm px-4 py-3 text-[14.5px] leading-relaxed shadow-[0_8px_24px_rgba(0,0,0,0.25)]">
-                  {msg.text}
-                </div>
-              ) : (
-                <div className="w-full max-w-[94%] sm:max-w-[86%] space-y-2.5">
-                  <div className="bg-black/52 text-white backdrop-blur-xl border border-white/22 rounded-2xl rounded-tl-sm px-5 py-4 shadow-[0_14px_40px_rgba(0,0,0,0.38)]">
-                    <div className="flex items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-white/12">
-                      <span className="inline-flex items-center gap-1.5 font-mono text-[10.5px] uppercase tracking-[0.08em] text-[#bae6fd]">
-                        <Sparkles className="w-3 h-3" />
-                        Deducia AI
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          void navigator.clipboard?.writeText(msg.text);
-                          setCopiedId(msg.id);
-                          setTimeout(() => setCopiedId(null), 1600);
-                        }}
-                        className="inline-flex items-center gap-1 font-mono text-[10.5px] text-white/70 hover:text-white cursor-pointer"
-                      >
-                        {copiedId === msg.id ? (
-                          <>
-                            <Check className="w-3 h-3 text-[#34d399]" /> Copied
-                          </>
-                        ) : (
-                          <>
-                            <Copy className="w-3 h-3" /> Copy response
-                          </>
-                        )}
-                      </button>
-                    </div>
-                    <AIMarkdownBlock content={msg.text} />
+          {messages.map((msg, idx) => {
+            const shownText =
+              msg.role === "model" && typeof msg.revealedLen === "number"
+                ? msg.text.slice(0, msg.revealedLen)
+                : msg.text;
+            return (
+              <div
+                key={msg.id}
+                className={cn(
+                  "flex flex-col",
+                  msg.role === "user" ? "items-end" : "items-start"
+                )}
+              >
+                {msg.role === "user" ? (
+                  <div className="max-w-[85%] sm:max-w-[74%] bg-white text-black rounded-2xl rounded-tr-sm px-5 py-3 text-[1.2rem] font-medium leading-snug shadow-lg">
+                    {msg.text}
                   </div>
-
-                  {/* Google AI Mode follow-up chips beneath latest reply */}
-                  {idx === messages.length - 1 && !loading && (
-                    <div className="flex flex-wrap gap-1.5 pl-1">
-                      {FOLLOW_UP_SUGGESTIONS.slice(0, 3).map((chip) => (
-                        <button
-                          key={chip}
-                          type="button"
-                          onClick={() => void sendPrompt(chip, messages, mode)}
-                          className="px-3 py-1.5 rounded-full bg-white/14 hover:bg-white/24 border border-white/24 text-[12px] text-white/92 backdrop-blur-md transition-colors cursor-pointer"
-                        >
-                          {chip}
-                        </button>
-                      ))}
+                ) : (
+                  <div className="w-full max-w-[96%] sm:max-w-[88%] space-y-3">
+                    <div className="glass-surface rounded-2xl rounded-tl-sm px-5 py-4">
+                      <div className="flex items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-white/12">
+                        <span className="inline-flex items-center gap-1.5 text-[1.02rem] text-white/75">
+                          <Sparkles className="w-3.5 h-3.5" />
+                          Deducia AI
+                        </span>
+                        <div className="flex items-center gap-3">
+                          <button
+                            type="button"
+                            onClick={() => toggleSpeak(msg.id, msg.text)}
+                            className="inline-flex items-center gap-1 text-[0.98rem] text-white/70 hover:text-white cursor-pointer"
+                          >
+                            {speakingId === msg.id ? (
+                              <>
+                                <Square className="w-3 h-3 fill-current" /> Stop
+                              </>
+                            ) : (
+                              <>
+                                <Volume2 className="w-3.5 h-3.5" /> Listen
+                              </>
+                            )}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              void navigator.clipboard?.writeText(msg.text);
+                              setCopiedId(msg.id);
+                              setTimeout(() => setCopiedId(null), 1500);
+                            }}
+                            className="inline-flex items-center gap-1 text-[0.98rem] text-white/70 hover:text-white cursor-pointer"
+                          >
+                            {copiedId === msg.id ? (
+                              <>
+                                <Check className="w-3.5 h-3.5 text-[#34d399]" /> Copied
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="w-3.5 h-3.5" /> Copy
+                              </>
+                            )}
+                          </button>
+                        </div>
+                      </div>
+                      <AIMarkdownBlock content={shownText} />
                     </div>
-                  )}
-                </div>
-              )}
-            </div>
-          ))}
+
+                    {idx === messages.length - 1 && !loading && (
+                      <div className="flex flex-wrap gap-2 pl-1">
+                        {FOLLOW_UPS.map((chip) => (
+                          <button
+                            key={chip}
+                            type="button"
+                            onClick={() => void sendPrompt(chip, messages, mode)}
+                            className="glass-pill px-3.5 py-1.5 rounded-full text-[1.02rem] cursor-pointer"
+                          >
+                            {chip}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          })}
 
           {loading && (
-            <div className="flex items-start">
-              <div className="inline-flex items-center gap-3 rounded-2xl rounded-tl-sm bg-black/48 backdrop-blur-xl border border-white/22 px-4 py-3 text-[13.5px] text-white/85">
-                <span className="w-3.5 h-3.5 rounded-full bg-gradient-to-tr from-[#38bdf8] via-[#a7e5d3] to-[#c8b8e0] animate-pulse" />
-                <span>Thinking…</span>
-              </div>
+            <div className="inline-flex items-center gap-3 glass-surface rounded-2xl rounded-tl-sm px-5 py-3 text-[1.15rem] text-white/85">
+              <span className="w-2.5 h-2.5 rounded-full bg-white animate-pulse-soft" />
+              Composing response…
             </div>
           )}
         </div>
 
-        {/* Persistent Glass Follow-Up Bar */}
+        {/* Bottom Glass Composer */}
         <div
-          className="relative z-10 px-4 sm:px-6 pt-3 border-t border-white/18 bg-black/42 backdrop-blur-2xl"
-          style={{ paddingBottom: "max(0.85rem, env(safe-area-inset-bottom))" }}
+          className="relative z-10 px-5 sm:px-7 pt-3 border-t border-white/14 bg-black/55 backdrop-blur-3xl"
+          style={{ paddingBottom: "max(0.9rem, env(safe-area-inset-bottom))" }}
         >
           <form
             onSubmit={handleSubmit}
-            className="rounded-[24px] bg-white/88 backdrop-blur-2xl border border-white/75 p-2 pl-4 flex items-end gap-2 shadow-[0_12px_36px_rgba(0,0,0,0.4)]"
+            className="rounded-[28px] bg-white/[0.08] border border-white/24 backdrop-blur-2xl p-2 pl-4 flex items-end gap-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]"
           >
-            <label htmlFor="ai-modal-input" className="sr-only">
-              Ask a follow-up question
-            </label>
             <textarea
-              ref={inputRef}
-              id="ai-modal-input"
               rows={1}
               value={input}
               onChange={(e) => setInput(e.target.value)}
@@ -488,32 +594,31 @@ export function DeduciaAIChatModal({
                   handleSubmit();
                 }
               }}
-              placeholder="Ask a follow-up question…"
-              className="flex-1 min-h-[38px] max-h-[112px] py-2 bg-transparent text-[14.5px] text-[#0c0a09] placeholder:text-[#777169] focus:outline-none resize-none"
+              placeholder="Speak or type your follow-up…"
+              className="flex-1 min-h-[40px] max-h-[120px] py-1.5 bg-transparent text-[1.22rem] text-white placeholder:text-white/48 focus:outline-none resize-none"
             />
-            <select
-              aria-label="Select AI Mode"
-              value={mode}
-              onChange={(e) => setMode(e.target.value as AIModeOption)}
-              className="hidden sm:block h-9 rounded-full bg-black/[0.06] border border-black/[0.08] px-3 text-[12px] font-medium text-[#292524] focus:outline-none cursor-pointer mb-0.5"
+            <button
+              type="button"
+              onClick={toggleVoiceInput}
+              aria-label={listening ? "Stop microphone" : "Voice input"}
+              className={cn(
+                "w-10 h-10 rounded-full border flex items-center justify-center shrink-0 transition-colors cursor-pointer",
+                listening
+                  ? "bg-white text-black border-white"
+                  : "bg-white/10 text-white border-white/20 hover:bg-white/20"
+              )}
             >
-              <option value="Deducia AI Mode">Deducia AI Mode</option>
-              <option value="Voice OS Architect">Voice OS Architect</option>
-              <option value="Deep Research">Deep Research</option>
-              <option value="Quick Answers">Quick Answers</option>
-            </select>
+              {listening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+            </button>
             <button
               type="submit"
               disabled={!input.trim() || loading}
               aria-label="Send message"
-              className="w-10 h-10 rounded-full bg-[#0c0a09] text-white flex items-center justify-center shrink-0 hover:scale-105 active:scale-95 transition-transform disabled:opacity-40 disabled:hover:scale-100 cursor-pointer"
+              className="w-10 h-10 rounded-full bg-white text-black flex items-center justify-center shrink-0 hover:scale-105 active:scale-95 transition-transform disabled:opacity-35 cursor-pointer"
             >
-              <ArrowUp className="w-4.5 h-4.5" strokeWidth={2} />
+              <ArrowUp className="w-4.5 h-4.5" strokeWidth={2.2} />
             </button>
           </form>
-          <p className="text-center font-mono text-[10.5px] text-white/60 mt-2">
-            Temporary Session · Powered by Deducia AI · Full workspace launching soon at app.deducia.com
-          </p>
         </div>
       </div>
     </div>
